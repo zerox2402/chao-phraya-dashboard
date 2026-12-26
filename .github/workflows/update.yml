@@ -50,3 +50,9 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v5
         if: github.event_name == 'schedule' || inputs.publish
+        continue-on-error: true
+      # GitHub บางครั้งหาไฟล์ที่เพิ่งอัปโหลดไม่เจอ รอแล้วลองอีกครั้ง
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
