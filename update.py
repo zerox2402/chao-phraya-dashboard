@@ -1,0 +1,288 @@
+"""ดึงข้อมูลน้ำล่าสุดจากกรมชลประทาน แล้วสร้าง dashboard.html ใหม่
+
+ใช้:  python update.py
+ต้องมี: Python 3.10+ (ตัวอ่าน PDF อยู่ในโฟลเดอร์ lib แล้ว)
+"""
+import base64
+import datetime as D
+import json
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HIST = os.path.join(HERE, "history.json")
+STATE = os.path.join(HERE, "state.json")
+PAGE = os.path.join(HERE, "dashboard.html")
+TEMPLATE = os.path.join(HERE, "template.html")
+LOG = os.path.join(HERE, "update.log")
+HYD = "https://hyd-app-db.rid.go.th/webservice/"
+DAM = "https://app.rid.go.th/reservoir/api/dam/public/"
+REPORT = "https://water.rid.go.th/flood/flood/day"
+TZ = D.timezone(D.timedelta(hours=7))
+REFETCH_DAYS = 3   # ดึงซ้ำย้อนหลัง เผื่อต้นทางแก้ตัวเลข
+MAX_CATCHUP = 60   # ถ้าไม่ได้เปิดเครื่องนาน จะตามเก็บได้สูงสุดกี่วันต่อครั้ง
+
+
+def log(msg):
+    line = f"{D.datetime.now(TZ):%Y-%m-%d %H:%M:%S} {msg}"
+    if sys.stdout:
+        print(line)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+
+
+def load(path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(path, text):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def get(url, data=None, headers=None):
+    err = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0", **(headers or {})})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                return r.read()
+        except Exception as e:
+            err = e
+            if getattr(e, "code", None) == 404:
+                break
+            time.sleep(2 * (attempt + 1))
+    raise err
+
+
+def num(v):
+    try:
+        return float(str(v).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def clean(vals, level):
+    """ตัดค่าที่กระโดดผิดจากชั่วโมงข้างเคียง (พิมพ์ผิดที่ต้นทาง)"""
+    out = list(vals)
+    for h, x in enumerate(vals):
+        if x is None:
+            continue
+        a = vals[h - 1] if h else None
+        b = vals[h + 1] if h + 1 < len(vals) else None
+        if a is not None and b is not None:
+            t = 0.4 if level else max(80, 0.25 * a)
+            if abs(x - a) > t and abs(x - b) > t and (x - a) * (x - b) > 0:
+                out[h] = None
+        if level:
+            near = [y for y in vals[max(0, h - 6):h + 7] if y is not None]
+            if abs(x - statistics.median(near)) > 0.9:
+                out[h] = None
+    return out
+
+
+def fetch_station(day):
+    th = f"{day:%d/%m/}{day.year + 543}"
+    meta = json.loads(get(HYD + "HDService.svc/GetColModelAllHL5WLCriteriaMSL",
+                          json.dumps({"hydro": {"UtokID": 5, "BasinID": 10, "TimeCurrent": th}}).encode(),
+                          {"Content-Type": "application/json; charset=utf-8"}).decode("utf-8-sig"))
+    codes = [x["titleText"].strip() for x in meta["groupHeadersStationCode"]]
+    form = {"DW[UtokID]": 5, "DW[BasinID]": 10, "DW[TimeCurrent]": th, "_search": "false", "nd": 1,
+            "rows": 100, "page": 1, "sidx": "indexhourly", "sord": "asc"}
+    rows = json.loads(get(HYD + "getGroupHourlyWaterLevelReportAllHL5WLCriteriaMSL.ashx",
+                          urllib.parse.urlencode(form).encode()).decode("utf-8-sig"))["rows"]
+    if len(rows) != 24:
+        raise ValueError(f"ได้ {len(rows)} ชั่วโมง ไม่ใช่ 24")
+    col = lambda c: codes.index(c) + 1
+    keys = {"p17": f"qvalues{col('P.17')}", "n67": f"qvalues{col('N.67')}", "c2": f"qvalues{col('C.2')}",
+            "c13": f"qvalues{col('C.13')}", "up": f"wlvaluesabove{col('C.13')}"}
+    rec, latest, hrs = {}, {}, []
+    for name, key in keys.items():
+        v = clean([num(r.get(key)) for r in rows], name == "up")
+        good = [(h + 1, x) for h, x in enumerate(v) if x is not None]
+        hrs.append(len(good))
+        rec[name] = round(sum(x for _, x in good) / len(good), 3) if good else None
+        if name in ("c2", "c13", "up"):
+            rec[name + "_6"] = None if v[5] is None else round(v[5], 2)
+        if good:
+            latest[name] = {"v": round(good[-1][1], 2), "h": good[-1][0], "d": day.isoformat()}
+    rec["hrs"] = min(hrs)
+    return rec, latest
+
+
+def fetch_dam(day):
+    j = json.loads(get(DAM + day.isoformat()).decode("utf-8-sig"))
+    if j["date"] != day.isoformat():
+        raise ValueError("วันที่ไม่ตรง")
+    x = next(d for g in j["data"] for d in g["dam"] if d["id"] == "200101")
+    if x["volume"] is None:
+        raise ValueError("ยังไม่มีข้อมูล")
+    return {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}
+
+
+def norm(t):
+    t = re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", t).replace("\u0e33", "า")
+    t = re.sub(r"(?<=[ก-ฮเ-ไา])[^\sก-๙()./,\-:+]{1,3}(?=[ก-ฮเ-ไา])", "", t)
+    t = re.sub(r"(?<=[ผฒม])[^\sก-๙()]{1,3}(?=า)|(?<=อ)[:/.](?=ทอง)|(?<=แม)[:/.](?=นา)|(?<=ฝ)[^\sก-๙()]{1,3}(?=ง)", "", t)
+    return re.sub(r"\s+", "", t)
+
+
+N = r"(\d[\d,]*(?:\.\d+)?)"
+
+
+def gate(s, p):
+    m = re.search(p + r"[^\d]{0,25}?(?:" + N + r"ลบ|(ปด)|-ลบ)", s)
+    return None if not m else num(m[1]) if m[1] else 0.0 if m[2] else None
+
+
+def side(t, name, stop):
+    m = re.search(r"ระบบสงนา(?:ทง)?ฝง" + name + r".{0,12}?รวม" + N + r"ลบ(.*)", t)
+    if not m:
+        raise ValueError("อ่านน้ำเข้าคลองในรายงานไม่ได้")
+    return num(m[1]), re.split(stop, m[2][:520])[0]
+
+
+def fetch_canal(day):
+    sys.path.insert(0, os.path.join(HERE, "lib"))
+    import pymupdf
+    with pymupdf.open(stream=get(f"{REPORT}{day:%d%m%Y}.pdf"), filetype="pdf") as doc:
+        t = norm(" ".join(p.get_text() for p in doc))
+    te, e = side(t, "ตะวนออก", r"แมนาปาสก|เขอนพระราม|ระบบสงนา")
+    tw, w = side(t, "ตะวนตก", r"C\.29|อ\.บางไทร|อ\.สามโคก|5\.แผน")
+    v = [gate(e, r"มโนรมย\w?\)?"), gate(e, "มหาราช"), gate(e, "คลองเลอ?กอน"),
+         gate(w, r"ปตร\.มะขามเฒา-?อทอง"), gate(w, r"ปตร\.มะขามเฒา-?กระเสยว"),
+         gate(w, "พลเทพ"), gate(w, "บรมธาต"), gate(w, "คลองเลอ?กอน")]
+    ok = abs(sum(x or 0 for x in v[:3]) - te) <= 1 and abs(sum(x or 0 for x in v[3:]) - tw) <= 1
+    return {"E": te, "W": tw, "v": v if ok else None}
+
+
+def main():
+    now = D.datetime.now(TZ)
+    today = now.date()
+    hist = load(HIST, {})
+    state = load(STATE, {"latest": {}, "sources": {}})
+    first = today - D.timedelta(days=REFETCH_DAYS)
+    past = [D.date.fromisoformat(k) for k in hist]
+    if past:
+        first = min(first, max(past) + D.timedelta(days=1))
+    # วันที่แหล่งใดแหล่งหนึ่งยังขาด ให้ลองใหม่ใน 14 วันล่าสุด
+    for i in range(REFETCH_DAYS + 1, 15):
+        day = today - D.timedelta(days=i)
+        r = hist.get(day.isoformat(), {})
+        if any(r.get(k) is None for k in ("c2", "E", "bv")):
+            first = min(first, day)
+    first = max(first, today - D.timedelta(days=MAX_CATCHUP))
+    days = [first + D.timedelta(days=i) for i in range((today - first).days + 1)]
+
+    newest = {}
+    problems = {"station": [], "dam": [], "canal": []}
+    tried = {"station": len(days), "dam": len(days), "canal": 0}
+    for day in days:
+        k = day.isoformat()
+        rec = dict(hist.get(k, {}))
+        try:
+            r, latest = fetch_station(day)
+            if latest:
+                rec.update({a: b for a, b in r.items() if b is not None or a not in rec})
+                newest.update(latest)
+                state["sources"]["station"] = k
+        except Exception as e:
+            problems["station"].append(f"{k}: {type(e).__name__} {e}")
+        try:
+            rec.update(fetch_dam(day))
+            state["sources"]["dam"] = k
+        except Exception as e:
+            problems["dam"].append(f"{k}: {type(e).__name__} {e}")
+        if rec.get("E") is None or (today - day).days <= 1:
+            tried["canal"] += 1
+            try:
+                rec.update(fetch_canal(day))
+                state["sources"]["canal"] = k
+            except Exception as e:
+                problems["canal"].append(f"{k}: {type(e).__name__} {e}")
+        if rec:
+            hist[k] = rec
+        time.sleep(0.2)
+    state["latest"].update(newest)
+    # แจ้งเตือนเฉพาะแหล่งที่ดึงไม่สำเร็จทุกครั้งในรอบนี้
+    state["failed"] = [s for s, p in problems.items() if p and len(p) >= tried[s]]
+    # ถ้าล่มทุกแหล่ง คงเวลาอัปเดตเดิมไว้ เพื่อไม่ให้ดูเหมือนข้อมูลใหม่
+    if len(state["failed"]) < 3 or "updated" not in state:
+        state["updated"] = now.isoformat(timespec="minutes")
+    for s, p in problems.items():
+        for x in p:
+            log(f"{s} {x}")
+
+    hist = dict(sorted(hist.items()))
+    # หนึ่งวันต่อหนึ่งบรรทัด เพื่อให้ประวัติบน GitHub โตช้า
+    save(HIST, "{\n" + ",\n".join(f'"{k}":' + json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+                                  for k, v in hist.items()) + "\n}\n")
+    save(STATE, json.dumps(state, ensure_ascii=False, indent=1))
+    render(hist, state)
+    log(f"เสร็จ {len(days)} วัน ถึง {days[-1]} แหล่งที่ล้มเหลว: {state['failed'] or 'ไม่มี'}")
+    if len(state["failed"]) == 3:
+        return 1
+    return 0 if publish() else 2
+
+
+def publish():
+    """อัปโหลดเฉพาะ dashboard.html ขึ้น GitHub Pages ถ้าตั้งค่า publish.json ไว้"""
+    cfg = load(os.path.join(HERE, "publish.json"), None)
+    if not cfg:
+        return True
+    gh = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"
+    url = f"repos/{cfg['repo']}/contents/index.html"
+
+    def call(*args, body=None):
+        return subprocess.run([gh, "api", *args], input=body, capture_output=True, text=True, encoding="utf-8",
+                              timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    try:
+        old = call(url, "--jq", ".sha")
+        if old.returncode and "404" not in old.stderr:
+            raise RuntimeError(old.stderr.strip()[:200])
+        who = {"name": "dashboard-bot", "email": "noreply@example.com"}  # ไม่ให้อีเมลเจ้าของบัญชีติดไปกับประวัติ
+        with open(PAGE, "rb") as f:
+            body = {"message": f"update {D.datetime.now(TZ):%Y-%m-%d %H:%M}", "author": who, "committer": who,
+                    "content": base64.b64encode(f.read()).decode()}
+        if not old.returncode:
+            body["sha"] = old.stdout.strip()
+        new = call("-X", "PUT", url, "--input", "-", "--silent", body=json.dumps(body))
+        if new.returncode:
+            raise RuntimeError(new.stderr.strip()[:200])
+        log("อัปโหลดหน้าเว็บแล้ว")
+        return True
+    except Exception as e:
+        log(f"อัปโหลดหน้าเว็บไม่สำเร็จ {type(e).__name__}: {e}")
+        return False
+
+def render(hist, state):
+    start = D.date.fromisoformat(min(hist))
+    n = (D.date.fromisoformat(max(hist)) - start).days + 1
+    rows = [hist.get((start + D.timedelta(days=i)).isoformat(), {}) for i in range(n)]
+    cols = {k: [r.get(k) for r in rows] for k in
+            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "E", "W", "bo", "bp", "bv")}
+    cols["v"] = [r.get("v") for r in rows[-40:]]
+    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state},
+                      ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    with open(TEMPLATE, encoding="utf-8") as f:
+        save(PAGE, f.read().replace("/*DATA*/null", data))
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as e:
+        log(f"ผิดพลาด {type(e).__name__}: {e}")
+        raise
