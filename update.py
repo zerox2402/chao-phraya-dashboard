@@ -127,10 +127,14 @@ def fetch_dam(day):
     j = json.loads(get(DAM + day.isoformat()).decode("utf-8-sig"))
     if j["date"] != day.isoformat():
         raise ValueError("วันที่ไม่ตรง")
-    x = next(d for g in j["data"] for d in g["dam"] if d["id"] == "200101")
+    dams = {d["id"]: d for g in j["data"] for d in g["dam"]}
+    x = dams["200101"]
     if x["volume"] is None:
         raise ValueError("ยังไม่มีข้อมูล")
-    return {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}
+    # เขื่อนที่แสดงบนแผนที่: ภูมิพล สิริกิติ์ แควน้อย ป่าสัก
+    big = {k: {"p": dams[i]["percent_storage"], "o": dams[i]["outflow"]}
+           for k, i in (("bb", "200101"), ("sk", "200102"), ("kn", "100107"), ("ps", "100301")) if i in dams}
+    return {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}, big
 
 
 def norm(t):
@@ -169,6 +173,18 @@ def report_station(raw):
         m = re.search(p, t)
         out[k] = num(m[1]) if m else None
     return out
+
+
+def report_map(raw):
+    """ค่าสำหรับแผนที่: [วันนี้, เมื่อวาน, ความจุ] ของสถานีต้นน้ำ และน้ำผ่านเขื่อนพระรามหก"""
+    t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
+    st = {}
+    for c in ("P.7A", "P.17", "N.5A", "N.67"):
+        m = re.search(c.replace(".", r" ?\. ?") + r" [^\d]{0,120}?\d+\.\d+ ([\d,]+) -?\d+\.\d+ ([\d,.]+|-) ([\d,.]+|-) ", t)
+        if m:
+            st[c] = [num(m[2]), num(m[3]), num(m[1])]
+    m = re.search(r"พระรามหก ([\d,.]+) ?ลบ", t)
+    return {"st": st, "r6": num(m[1]) if m else None}
 
 
 def report_text(day):
@@ -232,7 +248,9 @@ def main():
             except Exception as e:
                 st_err = f"{type(e).__name__} {e}"
         try:
-            rec.update(fetch_dam(day))
+            r, big = fetch_dam(day)
+            rec.update(r)
+            state["dams"] = {"d": k, "x": big}
             state["sources"]["dam"] = k
         except Exception as e:
             problems["dam"].append(f"{k}: {type(e).__name__} {e}")
@@ -243,6 +261,9 @@ def main():
         if need_canal or need_station:
             try:
                 raw = report_text(day)
+                m = report_map(raw)
+                if m["st"] and k >= state.get("map", {}).get("d", ""):
+                    state["map"] = {"d": k, **m}
             except Exception as e:
                 err = f"{type(e).__name__} {e}"
         if need_canal:
