@@ -189,6 +189,22 @@ def report_tail(raw):
     return v if v and 4 < v < 18 else None
 
 
+def report_salt(raw):
+    """ความเค็ม กรัม/ลิตร: ปากคลองสำแล ท่าน้ำนนทบุรี ท่าน้ำสามเสน จุดที่รายงานลงขีดไว้เป็น None"""
+    t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
+    i = t.find("ความเคม (กร")
+    if i < 0:
+        return None
+    # ตัวเลขเกณฑ์มีคำว่า "กรัมต่อลิตร" ต่อท้าย ส่วนเวลาอยู่ในวงเล็บ ค่าที่วัดได้ไม่มีทั้งสองอย่าง
+    v = [float(x) for x in re.findall(r"(?<![\d.(])\d{1,2}\.\d\d(?![\d.])(?! ?(?:กร|น\.))", t[i:i + 520].split("ปากคลอง")[0])]
+    first = re.match(r"[^)]*\) ?\d", t[i:]) is not None   # แถวแรก (สำแล) มีตัวเลขหรือเป็นขีด
+    if len(v) == 1 and first:
+        v = [v[0], None, None]
+    elif len(v) == 2 and not first:
+        v = [None, *v]
+    return v if len(v) == 3 and all(x is None or 0 < x < 40 for x in v) else None
+
+
 def report_map(raw):
     """ค่าสำหรับแผนที่: [วันนี้, เมื่อวาน, ความจุ] ของสถานีต้นน้ำ และน้ำผ่านเขื่อนพระรามหก"""
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
@@ -289,6 +305,9 @@ def main():
                 dn = report_tail(raw)
                 if dn is not None:
                     rec["dn"] = dn
+                salt = report_salt(raw)
+                if salt:
+                    rec["s"] = salt
                 plan = report_plan(raw) if day.month in (11, 12, 1, 2, 3, 4) else None
                 if plan:
                     state["plan"] = {"season": day.year if day.month > 10 else day.year - 1, "total": plan}
@@ -396,7 +415,12 @@ def render(hist, state):
     cols = {k: [r.get(k) for r in rows] for k in
             ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "dn", "E", "W", "bo", "bp", "bv", "u4", "o4")}
     cols["v"] = [r.get("v") for r in rows[-40:]]
-    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state},
+    cols["s"] = [r.get("s") for r in rows[-60:]]
+    # ตารางน้ำทำนายของกรมอุทกศาสตร์ โหลดเก็บไว้ปีละครั้งใน tide.json
+    tide = load(os.path.join(HERE, "tide.json"), {})
+    t0 = D.date.fromisoformat(max(hist))
+    tide = {k: tide[k] for k in ((t0 + D.timedelta(days=i)).isoformat() for i in range(15)) if k in tide}
+    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(TEMPLATE, encoding="utf-8") as f:
         save(PAGE, f.read().replace("/*DATA*/null", data))
