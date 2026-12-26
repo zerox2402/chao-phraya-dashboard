@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>น้ำเขื่อนเจ้าพระยาวันนี้</title>
+<style>
+:root{--bg:#f4f5f6;--card:#fff;--ink:#191919;--mut:#666;--line:#e3e4e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--soft:#eaf2fc;--warn:#fff4d9;--warnline:#e0a100}
+@media(prefers-color-scheme:dark){:root{--bg:#101112;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--soft:#1b2838;--warn:#33290f;--warnline:#d28e05}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Sarabun","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0;line-height:1.3}h2{font-size:18px;margin:0 0 4px}
+.sub,.note{color:var(--mut);font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.alert{background:var(--warn);border:1px solid var(--warnline);border-radius:10px;padding:10px 14px;margin-top:12px}
+.head{margin:16px 0;font-size:20px;font-weight:600;line-height:1.45}.head p{margin:4px 0 0;font-size:15px;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.kpi b{display:block;font-size:28px;line-height:1.25;font-weight:600}.kpi span{font-size:14px;color:var(--mut);display:block}
+.kpi .n{color:var(--ink);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.wide{margin-bottom:16px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:38px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--s1);border-color:var(--s1);color:#fff}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.plot{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--mut);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 4px 14px #0003;white-space:nowrap;display:none;z-index:2}
+.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}.form label{font-size:14px;color:var(--mut)}.form input{width:100%;color:var(--ink)}
+.ans{background:var(--soft);border-radius:8px;padding:12px;margin:10px 0}.ans b{font-size:20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:600}th:first-child,td:first-child{text-align:left}
+.track{background:var(--line);height:8px;border-radius:4px;min-width:70px}.track div{background:var(--s1);height:8px;border-radius:4px}
+</style>
+</head>
+<body><main>
+<h1>น้ำเขื่อนเจ้าพระยาวันนี้</h1><p class="sub" id="upd"></p>
+<div class="alert" role="note"><b>ไม่ใช่หน้าทางการของกรมชลประทาน</b> จัดทำจากข้อมูลสาธารณะเพื่อดูแนวโน้มเท่านั้น ค่า "ควรปล่อยเท่าไหร่" เป็นค่าประมาณจากสถิติ ไม่ใช่คำสั่งปรับบานประตู และห้ามใช้แทนประกาศเตือนภัยของทางราชการ</div>
+<div id="alerts"></div>
+<section class="card head" id="head" aria-live="polite"></section>
+<section class="kpis" id="kpis" aria-label="ค่าล่าสุด"></section>
+<section class="two">
+ <div class="card"><h2>ควรปล่อยเท่าไหร่</h2><p class="sub" id="calcsrc"></p>
+  <div class="form"><label>ระดับเป้าหมาย ม.(รทก.)<input id="tgt" type="number" step="0.01"></label><label>ถึงเป้าในกี่วัน<input id="days" type="number" min="1" step="1"></label><label>ท้ายเขื่อนขั้นต่ำ ลบ.ม./วิ<input id="min" type="number" min="0" step="1"></label></div>
+  <div class="ans" id="ans" aria-live="polite"></div>
+  <p class="note">ระดับวันถัดไปคลาดเคลื่อนได้ราว 12 ซม. ไม่รวมฝน ความเค็ม และข้อจำกัดบานประตู ก่อนปรับจริงต้องยืนยันกับกรมชลประทาน</p></div>
+ <div class="card"><h2>น้ำเข้าคลองแต่ละสาย</h2><p class="sub" id="cansub"></p><div class="scroll"><table id="canal"></table></div></div>
+</section>
+<div class="bar" id="range" role="group" aria-label="ช่วงเวลาของกราฟ"></div>
+<section class="card wide"><h2>น้ำเหนือถึงเขื่อนเจ้าพระยา</h2><p class="sub">เฉลี่ยรายวัน ลบ.ม./วินาที</p><div id="c1"></div></section>
+<section class="two"><div class="card"><h2>ระดับน้ำเหนือเขื่อนเจ้าพระยา</h2><p class="sub">เฉลี่ยรายวัน ม.(รทก.)</p><div id="c2"></div></div>
+<div class="card"><h2>เขื่อนภูมิพลระบาย</h2><p class="sub">ล้าน ลบ.ม. ต่อวัน</p><div id="c3"></div></div></section>
+<section class="card wide"><h2>เทียบกับปีก่อน ๆ</h2><div class="bar" style="margin-top:8px"><label for="met">ข้อมูล</label><select id="met"></select></div><div id="c4"></div></section>
+<section class="card wide"><h2>ตัวเลข 14 วันล่าสุด</h2><p class="sub">สถานีเป็นค่าเฉลี่ยรายวัน น้ำเข้าคลองเป็นค่า 06.00 น.</p><div class="scroll"><table id="tab"></table></div></section>
+<p class="note">แหล่งข้อมูล: กรมชลประทาน (hyd-app-db.rid.go.th, app.rid.go.th/reservoir, รายงานสถานการณ์น้ำประจำวัน SWOC) ค่าที่กระโดดผิดจากชั่วโมงข้างเคียงถูกตัดออก</p>
+</main>
+<script>
+const DATA=/*DATA*/null;
+const $=i=>document.getElementById(i),C=DATA.cols,S=DATA.state,n=DATA.n,t0=Date.parse(DATA.start+'T00:00Z'),DAY=864e5;
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dt=i=>new Date(t0+i*DAY),ds=(i,y=1)=>{const d=dt(i);return d.getUTCDate()+' '+MO[d.getUTCMonth()]+(y?' '+(d.getUTCFullYear()+543):'')};
+const idx=s=>Math.round((Date.parse(s+'T00:00Z')-t0)/DAY),ok=x=>x!==null&&x!==undefined;
+const f=(x,d=0)=>ok(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–',sg=(x,d=0)=>!ok(x)?'–':Math.abs(x)<.5/10**d?'เท่าเดิม':(x>0?'+':'−')+f(Math.abs(x),d);
+C.can=C.E.map((e,i)=>ok(e)&&ok(C.W[i])?e+C.W[i]:null);
+const up=S.updated.slice(0,10),tod=idx(up),last=Math.min(n-1,tod-1); /* กราฟใช้เฉพาะวันที่ครบ ไม่รวมวันนี้ */
+const NM=['ชัยนาท-ป่าสัก (มโนรมย์)','ชัยนาท-อยุธยา (มหาราช)','คลองเล็ก ฝั่งตะวันออก','มะขามเฒ่า-อู่ทอง','มะขามเฒ่า-กระเสียว','แม่น้ำสุพรรณ (พลเทพ)','แม่น้ำน้อย (บรมธาตุ)','คลองเล็ก ฝั่งตะวันตก'],CAP=[210,65,null,35,12,200,230,null];
+/* วันล่าสุดที่มีค่า 06.00 น. ครบทุกตัว */
+let b=n-1;while(b>0&&![C.c2_6[b],C.c13_6[b],C.up_6[b],C.can[b]].every(ok))b--;
+const lastOf=a=>{let i=n-1;while(i>0&&!ok(a[i]))i--;return i};
+$('upd').textContent='อัปเดต '+ds(tod)+' เวลา '+S.updated.slice(11,16)+' น.';
+function alerts(){const a=[],now=Math.floor((Date.now()+7*36e5-t0)/DAY),nm={station:'สถานีวัดน้ำ',dam:'เขื่อนภูมิพล',canal:'น้ำเข้าคลอง'};
+ if(now-tod>=1)a.push('ข้อมูลไม่ได้อัปเดตมา '+(now-tod)+' วัน ตัวเลขด้านล่างอาจไม่ใช่ของวันนี้');
+ if(S.failed.length)a.push('รอบล่าสุดดึงข้อมูลไม่สำเร็จ: '+S.failed.map(x=>nm[x]).join(', ')+' จึงแสดงค่าเดิมล่าสุด');
+ $('alerts').innerHTML=a.map(x=>'<div class="alert" role="alert">'+x+'</div>').join('')}
+alerts();
+const q=C.c2_6[b],r=C.c13_6[b],can=C.can[b],lv=C.up_6[b],K=10,bal=q-r-can;
+(function(){const big=q>=800,m=Math.abs(bal);let h=big?'C.2 อยู่ที่ '+f(q)+' ลบ.ม./วินาที เข้าช่วงน้ำมาก ให้ใช้แผนรับน้ำหลาก':m<20?'น้ำเข้าและน้ำออกใกล้เคียงกัน':bal<0?'น้ำออกมากกว่าน้ำเข้า '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มลดลง':'น้ำเข้ามากกว่าน้ำออก '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มสูงขึ้น';
+ $('head').innerHTML=h+'<p>น้ำเข้า C.2 '+f(q)+' · เข้าคลอง '+f(can)+' · ปล่อยท้ายเขื่อน '+f(r)+' (ค่า 06.00 น. วันที่ '+ds(b)+')</p>'})();
+(function(){const L=S.latest,k=[['ระดับเหนือเขื่อนเจ้าพระยา','up','ม.(รทก.)',2],['C.2 นครสวรรค์','c2','ลบ.ม./วิ',0],['C.13 ท้ายเขื่อนเจ้าพระยา','c13','ลบ.ม./วิ',0],['P.17 ปลายน้ำปิง','p17','ลบ.ม./วิ',0],['N.67 น้ำน่าน+ยม','n67','ลบ.ม./วิ',0]];
+ let h=k.map(([a,key,u,d])=>{const x=L[key];if(!x)return'';const i=idx(x.d);return card(a,f(x.v,d),u,'เทียบเฉลี่ยเมื่อวาน '+sg(ok(C[key][i-1])?x.v-C[key][i-1]:null,d),ds(i,0)+' '+x.h+'.00 น.')});
+ const c=lastOf(C.can),m=lastOf(C.bv);
+ h.splice(3,0,card('น้ำเข้าคลองรวม',f(C.can[c]),'ลบ.ม./วิ','เทียบวันก่อน '+sg(ok(C.can[c-1])?C.can[c]-C.can[c-1]:null),ds(c,0)+' 6.00 น.'));
+ h.push(card('น้ำในเขื่อนภูมิพล',f(C.bp[m],1)+'%','','ใช้การได้ '+f(C.bv[m]-3800)+' ล้าน ลบ.ม.','ระบาย '+f(C.bo[m],1)+' ล้าน/วัน · '+ds(m,0)));
+ function card(a,v,u,c,t){return'<div class="card kpi"><span class="n">'+a+'</span><b>'+v+'</b><span>'+u+'</span><span>'+c+'</span><span>'+t+'</span></div>'}
+ $('kpis').innerHTML=h.join('')})();
+/* เครื่องคำนวณ สูตรเดียวกับชีต "คำนวณรายวัน" */
+const vv=C.v[C.v.length-(n-b)]||null,store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('tgt').value=lv.toFixed(2);$('days').value=store.get('days')||3;$('min').value=store.get('min')||70;
+$('calcsrc').textContent='คิดจากค่า 06.00 น. วันที่ '+ds(b)+' ระดับ '+f(lv,2)+' ม. และถือว่าคลองต้องการน้ำเท่าปัจจุบัน';
+$('cansub').textContent='ค่า 06.00 น. วันที่ '+ds(b)+' ลบ.ม./วินาที';
+function calc(){const T=parseFloat($('tgt').value),d=parseFloat($('days').value),m=parseFloat($('min').value);let nc=null;
+ if(!(T>0)||!(d>0)||!(m>=0)){$('ans').textContent='กรอกตัวเลขให้ครบทั้ง 3 ช่อง จำนวนวันต้องมากกว่า 0'}
+ else{const big=q>=800,av=q-(big?0:(T-lv)*100/d/K*100);nc=Math.max(0,Math.min(can,av-m));const rr=Math.max(m,av-nc);
+ let w=av<m-.5?'น้ำไม่พอ แม้ไม่ส่งเข้าคลองเลยก็ยังไม่ถึงเป้าตามกำหนด':nc<can-.5?'ต้องลดน้ำเข้าคลอง '+f(can-nc)+' ลบ.ม./วินาที':rr>m+.5?'ส่งคลองได้ครบ ส่วนที่เหลือปล่อยท้ายเขื่อน':'ส่งคลองได้ครบ';
+ if(big)w+=' ช่วงน้ำมากคิดให้เฉพาะสมดุลน้ำ ไม่ได้ปรับตามระดับเป้าหมาย';else{w+=' ระดับพรุ่งนี้ราว '+f(lv+(q-rr-nc)*K/1e4,2)+' ม. ถ้าปล่อยเท่าเดิมราว '+f(lv+bal*K/1e4,2)+' ม.';if(T<14.4||T>16.4)w+=' ระดับเป้าหมายนี้อยู่นอกช่วงปกติเมื่อน้ำน้อย (14.40–16.40 ม.)'}
+ $('ans').innerHTML='ท้ายเขื่อน <b>'+f(rr)+'</b> · เข้าคลองรวม <b>'+f(nc)+'</b> ลบ.ม./วินาที<br>'+w}
+ $('canal').innerHTML='<thead><tr><th>คลอง</th><th>ตอนนี้</th><th>แนะนำ</th><th>ความจุ</th><th>ใช้ไป</th></tr></thead><tbody>'+(vv?NM.map((a,i)=>'<tr><td>'+a+'</td><td>'+f(vv[i])+'</td><td>'+(nc===null||!ok(vv[i])?'–':f(can?vv[i]*nc/can:0))+'</td><td>'+f(CAP[i])+'</td><td>'+(CAP[i]&&ok(vv[i])?'<div class="track" role="img" aria-label="'+f(vv[i]/CAP[i]*100)+'%"><div style="width:'+Math.min(100,vv[i]/CAP[i]*100)+'%"></div></div>':'–')+'</td></tr>').join(''):'<tr><td colspan="5">รายงานวันนี้ไม่มีรายละเอียดรายคลอง</td></tr>')+'<tr><td><b>รวม</b></td><td><b>'+f(can)+'</b></td><td><b>'+f(nc)+'</b></td><td></td><td></td></tr></tbody>'}
+$('tgt').oninput=calc;['days','min'].forEach(k=>$(k).oninput=()=>{store.set(k,$(k).value);calc()});calc();
+/* กราฟเส้น */
+function chart(id,ser,labels,ticks,o){const el=$(id),W=Math.max(280,el.clientWidth),H=o.h||320,l=52,rt=12,tp=10,bt=26,N=labels.length,all=ser.flatMap(s=>s.v).filter(ok);
+ if(!all.length){el.innerHTML='<p class="note">ไม่มีข้อมูลในช่วงนี้</p>';return}
+ let lo=o.zero?0:Math.min(...all),hi=Math.max(...all);const raw=(hi-lo||1)/5,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;if(hi<=lo)hi=lo+st;
+ const x=i=>l+(W-l-rt)*(N>1?i/(N-1):.5),y=v=>tp+(H-tp-bt)*(1-(v-lo)/(hi-lo)),dc=st<1?(st<.1?2:st*10%1?2:1):0;let g='';
+ for(let v=lo;v<=hi+st/2;v+=st)g+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+f(v,dc)+'</text>';
+ ticks.forEach(([i,s])=>g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="'+(i>N*.96?'end':i<N*.02?'start':'middle')+'">'+s+'</text>');
+ ser.forEach(s=>{let d='',pen=0;s.v.forEach((v,i)=>{if(!ok(v)){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1});g+='<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round" stroke-linecap="round"/>'});
+ el.innerHTML=(ser.length>1?'<div class="leg">'+ser.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').join('')+'</div>':'')+'<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.a+'">'+g+'<line class="cx" y1="'+tp+'" y2="'+(H-bt)+'" stroke="var(--mut)" visibility="hidden"/></svg><div class="tip"></div></div>';
+ const pl=el.querySelector('.plot'),sv=el.querySelector('svg'),cx=el.querySelector('.cx'),tip=el.querySelector('.tip');
+ pl.onpointermove=e=>{const bx=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-bx.left)*W/bx.width-l)/(W-l-rt)*(N-1))));cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+labels[i]+'</b><br>'+ser.map(s=>'<i style="background:'+s.c+'"></i>'+s.n+' '+f(s.v[i],o.d||0)).join('<br>');tip.style.display='block';const px=x(i)*bx.width/W;tip.style.left=Math.max(0,px+14+tip.offsetWidth>bx.width?px-tip.offsetWidth-14:px+14)+'px';tip.style.top='8px'};
+ pl.onpointerleave=()=>{cx.setAttribute('visibility','hidden');tip.style.display='none'}}
+let R=30;const RG=[[30,'30 วัน'],[90,'90 วัน'],[365,'1 ปี'],[99999,'ทั้งหมด']];
+function draw(){const a=Math.max(0,last-R+1),I=[];for(let i=a;i<=last;i++)I.push(i);const N=I.length,lab=I.map(i=>ds(i)),mob=innerWidth<861,k=mob?3:7,tk=[...Array(k+1)].map((_,j)=>{const i=Math.round(j*(N-1)/k);return[i,N>400?MO[dt(I[i]).getUTCMonth()]+' '+String(dt(I[i]).getUTCFullYear()+543).slice(2):ds(I[i],0)]}),s=c=>I.map(i=>C[c][i]),big=mob?{w:440,h:280}:{},half={w:mob?440:570,h:260},t2=mob?tk:tk.filter((_,j)=>j%2==0||j==7).filter((_,j,z)=>j<z.length-2||j==z.length-1);
+ chart('c1',[{n:'C.2 นครสวรรค์',c:'var(--s1)',v:s('c2')},{n:'C.13 ท้ายเขื่อน',c:'var(--s2)',v:s('c13')},{n:'น้ำเข้าคลองรวม',c:'var(--s3)',v:s('can')},{n:'P.17 น้ำปิง',c:'var(--s4)',v:s('p17')},{n:'N.67 น้ำน่าน+ยม',c:'var(--s5)',v:s('n67')}],lab,tk,{zero:1,a:'กราฟปริมาณน้ำรายวัน 5 จุด',...big});
+ chart('c2',[{n:'ระดับ',c:'var(--s1)',v:s('up')}],lab,t2,{d:2,a:'กราฟระดับน้ำเหนือเขื่อนเจ้าพระยา',...half});
+ chart('c3',[{n:'ระบาย',c:'var(--s1)',v:s('bo')}],lab,t2,{zero:1,d:1,a:'กราฟการระบายของเขื่อนภูมิพล',...half});
+ $('range').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.r===R));year()}
+const MT=[['c2','C.2 นครสวรรค์ (ลบ.ม./วิ)',1,0],['c13','C.13 ท้ายเขื่อนเจ้าพระยา (ลบ.ม./วิ)',1,0],['can','น้ำเข้าคลองรวม (ลบ.ม./วิ)',1,0],['p17','P.17 ปลายน้ำปิง (ลบ.ม./วิ)',1,0],['n67','N.67 น้ำน่าน+ยม (ลบ.ม./วิ)',1,0],['up','ระดับเหนือเขื่อนเจ้าพระยา (ม.รทก.)',0,2],['bp','น้ำในเขื่อนภูมิพล (%)',1,1]];
+function year(){const m=MT[$('met').selectedIndex],Y=dt(tod).getUTCFullYear(),cs=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'],lab=[],tk=[],mob=innerWidth<861;
+ for(let i=0;i<366;i++){const d=new Date(Date.UTC(2024,0,1+i));lab.push(d.getUTCDate()+' '+MO[d.getUTCMonth()]);if(d.getUTCDate()==1&&(!mob||d.getUTCMonth()%3==0))tk.push([i,MO[d.getUTCMonth()]])}
+ const ser=[];for(let j=0;j<5;j++){const v=lab.map((_,i)=>{const d=new Date(Date.UTC(2024,0,1+i)),e=new Date(Date.UTC(Y-j,d.getUTCMonth(),d.getUTCDate()));if(e.getUTCMonth()!=d.getUTCMonth())return null;const k=Math.round((e-t0)/DAY);return k>=0&&k<=last?C[m[0]][k]??null:null});if(v.some(ok))ser.push({n:'ปี '+(Y-j+543),c:cs[j],v,w:j?1.5:3.5})}
+ chart('c4',ser.reverse(),lab,tk,{zero:m[2],d:m[3],a:'กราฟเทียบรายปี '+m[1],...(mob?{w:440,h:280}:{})})}
+RG.forEach(([r,t])=>{const e=document.createElement('button');e.textContent=t;e.dataset.r=r;e.onclick=()=>{R=r;draw()};$('range').append(e)});
+$('met').innerHTML=MT.map(m=>'<option>'+m[1]+'</option>').join('');$('met').onchange=year;draw();
+let lw=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(draw,120)}});
+(function(){let h='<thead><tr><th>วันที่</th><th>ระดับเหนือเขื่อน</th><th>C.2</th><th>C.13</th><th>เข้าคลอง</th><th>P.17</th><th>N.67</th><th>ภูมิพลระบาย (ล้าน/วัน)</th><th>น้ำในภูมิพล</th></tr></thead><tbody>';
+ for(let i=last;i>last-14&&i>=0;i--)h+='<tr><td>'+ds(i)+'</td><td>'+f(C.up[i],2)+'</td><td>'+f(C.c2[i])+'</td><td>'+f(C.c13[i])+'</td><td>'+f(C.can[i])+'</td><td>'+f(C.p17[i])+'</td><td>'+f(C.n67[i])+'</td><td>'+f(C.bo[i],1)+'</td><td>'+f(C.bp[i],1)+'%</td></tr>';$('tab').innerHTML=h+'</tbody>'})();
+</script></body></html>
