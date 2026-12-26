@@ -26,6 +26,7 @@ HYD = "https://hyd-app-db.rid.go.th/webservice/"
 DAM = "https://app.rid.go.th/reservoir/api/dam/public/"
 REPORT = "https://water.rid.go.th/flood/flood/day"
 TZ = D.timezone(D.timedelta(hours=7))
+BIGDATA = "https://bigdata.rid.go.th/api/ma/dashboard/"
 HYD_PAGE = "https://hyd-app-db.rid.go.th/hydro5hd_admsl.html"
 REFETCH_DAYS = 3   # ดึงซ้ำย้อนหลัง เผื่อต้นทางแก้ตัวเลข
 MAX_CATCHUP = 60   # ถ้าไม่ได้เปิดเครื่องนาน จะตามเก็บได้สูงสุดกี่วันต่อครั้ง
@@ -235,6 +236,62 @@ def fetch_weather():
     return out
 
 
+def big_data(kind):
+    j = json.loads(get(BIGDATA + kind + "?basin=&province=&region=&rid=", tries=2, timeout=25))
+    if not j.get("success") or not isinstance(j.get("data"), list):
+        raise ValueError(f"{kind} ไม่มีข้อมูล")
+    return j["data"]
+
+
+def local_time(s):
+    return D.datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(TZ)
+
+
+def fetch_live(now, c2_6=None):
+    """ค่าล่าสุดระหว่างวันจากเว็บ Big Data กรมชลประทาน แสดงประกอบเท่านั้น ไม่เข้าสูตรและไม่เก็บลงประวัติ"""
+    out = {"st": {}, "s": []}
+    lim = {"C.2": 6000, "C.13": 6000, "P.17": 4000, "N.67": 4000}
+
+    def fresh(t):
+        return t and now - D.timedelta(hours=36) < local_time(t) <= now + D.timedelta(minutes=10)
+    for x in big_data("get_pier_all_agency"):
+        c, v, t = x.get("station_code"), x.get("q_values"), x.get("hourly_time_utc")
+        if c not in lim or not str(x.get("id")).startswith("RID_") or v is None or not fresh(t) or not 0 <= float(v) <= lim[c]:
+            continue
+        if c == "C.2" and c2_6 and not 0.4 < float(v) / c2_6 < 2.5:
+            continue
+        out["st"][c] = {"t": local_time(t).isoformat(timespec="minutes")[:16], "q": float(v), "l": x.get("wl_values_msl")}
+    names = {"S1": "สำแล", "S001": "กรมชลประทาน สามเสน"}
+    try:
+        for x in big_data("get_water_quality"):
+            v, t = x.get("salinity"), x.get("date_time")
+            if x.get("code") in names and v is not None and fresh(t) and 0 < float(v) < 40:
+                out["s"].append({"c": x["code"], "n": names[x["code"]], "t": local_time(t).isoformat(timespec="minutes")[:16], "v": float(v)})
+    except Exception as e:
+        log(f"live salinity {type(e).__name__} {e}")
+    if "C.2" not in out["st"]:
+        raise ValueError("ไม่มีค่า C.2 ล่าสุดที่ใช้ได้")
+    return out
+
+
+def fetch_curve():
+    """ปริมาตรน้ำเทียบเกณฑ์เก็บน้ำบน-ล่างของ 4 เขื่อนหลัก (ล้าน ลบ.ม.)"""
+    ids = {"200101": "bb", "200102": "sk", "100107": "kn", "100301": "ps"}
+    x, days = {}, set()
+    for r in big_data("get_dam"):
+        k = ids.get(str(r.get("dam_id")))
+        if not k:
+            continue
+        v, lo, hi = (float(r[a]) for a in ("dam_volume", "lrc", "urc"))
+        if not (0 < v < 20000 and 0 < lo < hi < 20000):
+            raise ValueError(f"เกณฑ์เก็บน้ำของ {k} ผิดปกติ")
+        x[k] = [round(v, 1), round(lo, 1), round(hi, 1)]
+        days.add(local_time(r["date"]).date().isoformat())
+    if len(x) != 4 or len(days) != 1:
+        raise ValueError("เกณฑ์เก็บน้ำไม่ครบ 4 เขื่อนหรือคนละวัน")
+    return {"d": days.pop(), "x": x}
+
+
 def report_plan(raw):
     """แผนจัดสรรน้ำหน้าแล้งของลุ่มเจ้าพระยา รวมทุกกิจกรรม (ล้าน ลบ.ม.)"""
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
@@ -367,6 +424,12 @@ def main():
         state["wx"] = {"at": now.isoformat(timespec="minutes"), **fetch_weather()}
     except Exception as e:   # ใช้พยากรณ์รอบก่อนต่อไป หน้าเว็บบอกเวลาที่ดึงไว้
         log(f"weather {type(e).__name__} {e}")
+    # สองชุดนี้เป็นข้อมูลประกอบ ถ้าดึงไม่ได้ให้คงค่ารอบก่อนไว้ หน้าเว็บบอกเวลาของค่าเอง
+    for key, job in (("live", lambda: fetch_live(now, hist.get(today.isoformat(), {}).get("c2_6"))), ("curve", fetch_curve)):
+        try:
+            state[key] = job()
+        except Exception as e:
+            log(f"{key} {type(e).__name__} {e}")
     for x, v in newest.items():
         old = state["latest"].get(x)
         if not old or (v["d"], v["h"]) >= (old["d"], old["h"]):
