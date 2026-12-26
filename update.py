@@ -134,7 +134,13 @@ def fetch_dam(day):
     # เขื่อนที่แสดงบนแผนที่: ภูมิพล สิริกิติ์ แควน้อย ป่าสัก
     big = {k: {"p": dams[i]["percent_storage"], "o": dams[i]["outflow"]}
            for k, i in (("bb", "200101"), ("sk", "200102"), ("kn", "100107"), ("ps", "100301")) if i in dams}
-    return {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}, big
+    # น้ำใช้การและน้ำระบายรวม 4 เขื่อนหลัก (ภูมิพล สิริกิติ์ แควน้อย ป่าสัก) สำหรับส่วนหน้าแล้ง
+    four = [dams.get(i) for i in ("200101", "200102", "100107", "100301")]
+    rec = {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}
+    if all(f and f["volume"] is not None for f in four):
+        rec["u4"] = round(sum(f["volume"] - f["dead_storage"] for f in four), 1)
+        rec["o4"] = round(sum(f["outflow"] or 0 for f in four), 2)
+    return rec, big
 
 
 def norm(t):
@@ -185,6 +191,14 @@ def report_map(raw):
             st[c] = [num(m[2]), num(m[3]), num(m[1])]
     m = re.search(r"พระรามหก ([\d,.]+) ?ลบ", t)
     return {"st": st, "r6": num(m[1]) if m else None}
+
+
+def report_plan(raw):
+    """แผนจัดสรรน้ำหน้าแล้งของลุ่มเจ้าพระยา รวมทุกกิจกรรม (ล้าน ลบ.ม.)"""
+    t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
+    m = re.search(r"ลมน.?าเจาพระยา ปรมาณน.?าใชการ.{0,60}?วางแผน.{0,700}?เกษตร [\d,]+", t)
+    v = [num(x) for x in re.findall(r"(?:บรโภค|อน ?ๆ|อตสาหกรรม|เกษตร) ([\d,]+)", m[0])] if m else []
+    return sum(v) if len(v) == 4 and 3000 < sum(v) < 20000 else None
 
 
 def report_text(day):
@@ -264,6 +278,9 @@ def main():
                 m = report_map(raw)
                 if m["st"] and k >= state.get("map", {}).get("d", ""):
                     state["map"] = {"d": k, **m}
+                plan = report_plan(raw) if day.month in (11, 12, 1, 2, 3, 4) else None
+                if plan:
+                    state["plan"] = {"season": day.year if day.month > 10 else day.year - 1, "total": plan}
             except Exception as e:
                 err = f"{type(e).__name__} {e}"
         if need_canal:
@@ -366,7 +383,7 @@ def render(hist, state):
     n = (D.date.fromisoformat(max(hist)) - start).days + 1
     rows = [hist.get((start + D.timedelta(days=i)).isoformat(), {}) for i in range(n)]
     cols = {k: [r.get(k) for r in rows] for k in
-            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "E", "W", "bo", "bp", "bv")}
+            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "E", "W", "bo", "bp", "bv", "u4", "o4")}
     cols["v"] = [r.get("v") for r in rows[-40:]]
     data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
