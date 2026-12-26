@@ -1,0 +1,17 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - shell: bash
+        run: |
+          curl -s https://ipinfo.io/country
+          for u in https://hyd-app-db.rid.go.th/hydro5hd_admsl.html https://app.rid.go.th/reservoir/api/dam/public/2026-12-25 https://water.rid.go.th/flood/flood/day25122026.pdf https://www.thaiwater.net/; do
+            echo "PROBE $u $(curl -s -o /dev/null -m 20 -A Mozilla/5.0 -w '%{http_code} %{size_download}b connect=%{time_connect}s total=%{time_total}s ip=%{remote_ip}' $u) exit=$?"
+          done
