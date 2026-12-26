@@ -26,6 +26,7 @@ HYD = "https://hyd-app-db.rid.go.th/webservice/"
 DAM = "https://app.rid.go.th/reservoir/api/dam/public/"
 REPORT = "https://water.rid.go.th/flood/flood/day"
 TZ = D.timezone(D.timedelta(hours=7))
+HYD_PAGE = "https://hyd-app-db.rid.go.th/hydro5hd_admsl.html"
 REFETCH_DAYS = 3   # ดึงซ้ำย้อนหลัง เผื่อต้นทางแก้ตัวเลข
 MAX_CATCHUP = 60   # ถ้าไม่ได้เปิดเครื่องนาน จะตามเก็บได้สูงสุดกี่วันต่อครั้ง
 
@@ -52,12 +53,12 @@ def save(path, text):
     os.replace(tmp, path)
 
 
-def get(url, data=None, headers=None):
+def get(url, data=None, headers=None, tries=3, timeout=45):
     err = None
-    for attempt in range(3):
+    for attempt in range(tries):
         try:
             req = urllib.request.Request(url, data=data, headers={"User-Agent": "Mozilla/5.0", **(headers or {})})
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:
             err = e
@@ -154,11 +155,31 @@ def side(t, name, stop):
     return num(m[1]), re.split(stop, m[2][:520])[0]
 
 
-def fetch_canal(day):
+def report_station(raw):
+    """ค่าสถานีเวลา 06.00 น. จากรายงานประจำวัน ใช้แทนเมื่อเข้าเว็บไฮโดรไม่ได้"""
+    t = re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw)
+    t = re.sub(r"\s+", " ", t)
+    pats = {"c2": r"C ?\. ?2 [^\d]{0,60}?([\d,]+(?:\.\d+)?) ?ลบ",
+            "c13": r"C ?\. ?13 [^\d]{0,60}?([\d,]+(?:\.\d+)?) ?ลบ",
+            "up": r"C ?\. ?13 .{0,200}?เหน.{0,4}อ ?เข.{0,4}อน ?\+? ?(1\d\.\d+)",
+            "p17": r"P ?\. ?17 [^\d]{0,120}?\d\d\.\d+ [\d,]+ \d\d\.\d+ ([\d,]+(?:\.\d+)?) ",
+            "n67": r"N ?\. ?67 [^\d]{0,120}?\d\d\.\d+ [\d,]+ \d\d\.\d+ ([\d,]+(?:\.\d+)?) "}
+    out = {}
+    for k, p in pats.items():
+        m = re.search(p, t)
+        out[k] = num(m[1]) if m else None
+    return out
+
+
+def report_text(day):
     sys.path.insert(0, os.path.join(HERE, "lib"))
     import pymupdf
     with pymupdf.open(stream=get(f"{REPORT}{day:%d%m%Y}.pdf"), filetype="pdf") as doc:
-        t = norm(" ".join(p.get_text() for p in doc))
+        return " ".join(p.get_text() for p in doc)
+
+
+def report_canal(raw):
+    t = norm(raw)
     te, e = side(t, "ตะวนออก", r"แมนาปาสก|เขอนพระราม|ระบบสงนา")
     tw, w = side(t, "ตะวนตก", r"C\.29|อ\.บางไทร|อ\.สามโคก|5\.แผน")
     v = [gate(e, r"มโนรมย\w?\)?"), gate(e, "มหาราช"), gate(e, "คลองเลอ?กอน"),
@@ -187,35 +208,86 @@ def main():
     days = [first + D.timedelta(days=i) for i in range((today - first).days + 1)]
 
     newest = {}
+    try:
+        get(HYD_PAGE, tries=2, timeout=15)
+        hydro = True
+    except Exception as e:
+        hydro = False
+        log(f"เข้าเว็บไฮโดรไม่ได้ ใช้ค่า 06.00 น. จากรายงานประจำวันแทน ({type(e).__name__} {e})")
     problems = {"station": [], "dam": [], "canal": []}
     tried = {"station": len(days), "dam": len(days), "canal": 0}
+    since = []
     for day in days:
         k = day.isoformat()
         rec = dict(hist.get(k, {}))
-        try:
-            r, latest = fetch_station(day)
-            if latest:
-                rec.update({a: b for a, b in r.items() if b is not None or a not in rec})
-                newest.update(latest)
-                state["sources"]["station"] = k
-        except Exception as e:
-            problems["station"].append(f"{k}: {type(e).__name__} {e}")
+        st_err = "เข้าเว็บไฮโดรไม่ได้"
+        if hydro:
+            try:
+                r, latest = fetch_station(day)
+                st_err = None
+                if latest:
+                    rec.update({a: b for a, b in r.items() if b is not None or a not in rec})
+                    newest.update(latest)
+                    state["sources"]["station"] = k
+            except Exception as e:
+                st_err = f"{type(e).__name__} {e}"
         try:
             rec.update(fetch_dam(day))
             state["sources"]["dam"] = k
         except Exception as e:
             problems["dam"].append(f"{k}: {type(e).__name__} {e}")
-        if rec.get("E") is None or (today - day).days <= 1:
+        recent = (today - day).days <= 1
+        need_canal = rec.get("E") is None or recent
+        need_station = bool(st_err) and (recent or rec.get("c2") is None)
+        raw = err = None
+        if need_canal or need_station:
+            try:
+                raw = report_text(day)
+            except Exception as e:
+                err = f"{type(e).__name__} {e}"
+        if need_canal:
             tried["canal"] += 1
             try:
-                rec.update(fetch_canal(day))
+                if raw is None:
+                    raise ValueError(err)
+                rec.update(report_canal(raw))
                 state["sources"]["canal"] = k
             except Exception as e:
-                problems["canal"].append(f"{k}: {type(e).__name__} {e}")
+                problems["canal"].append(f"{k}: {e}")
+        if need_station:
+            r = report_station(raw) if raw else {}
+            # รายงานเคยพิมพ์ผิด เช่น 2,553 แทน 253 ถ้า C.2 กระโดดจากวันก่อนเกินจริง ไม่ใช้ค่านั้น
+            prev = hist.get((day - D.timedelta(days=1)).isoformat(), {}).get("c2_6")
+            if r.get("c2") and prev and not 0.4 < r["c2"] / prev < 2.5:
+                st_err = f"C.2 {r['c2']} ต่างจากวันก่อน {prev} มากผิดปกติ"
+                r = {}
+            if r.get("c2") is not None and r.get("c13") is not None and r.get("up") is not None:
+                if (rec.get("hrs") or 0) <= 1:   # ไม่ทับค่าเฉลี่ยรายชั่วโมงที่มีอยู่แล้ว
+                    rec.update(r, hrs=1)
+                rec.update({f"{x}_6": r[x] for x in ("c2", "c13", "up")})
+                for x, v in r.items():
+                    if v is not None:
+                        newest[x] = {"v": v, "h": 6, "d": k}
+                state["sources"]["station"] = k
+                since.append(k)
+            else:
+                problems["station"].append(f"{k}: {st_err}")
+        elif st_err:
+            tried["station"] -= 1
         if rec:
             hist[k] = rec
         time.sleep(0.2)
-    state["latest"].update(newest)
+    for x, v in newest.items():
+        old = state["latest"].get(x)
+        if not old or (v["d"], v["h"]) >= (old["d"], old["h"]):
+            state["latest"][x] = v
+    # หน้าเว็บใช้บอกว่าตั้งแต่วันไหนที่ค่าสถานีเป็นค่า 06.00 น. ไม่ใช่ค่าเฉลี่ยทั้งวัน
+    if hydro:
+        state.pop("report_since", None)
+    else:
+        only6 = [k for k in since if hist[k].get("hrs") == 1]
+        if only6:
+            state.setdefault("report_since", only6[0])
     # แจ้งเตือนเฉพาะแหล่งที่ดึงไม่สำเร็จทุกครั้งในรอบนี้
     state["failed"] = [s for s, p in problems.items() if p and len(p) >= tried[s]]
     # ถ้าล่มทุกแหล่ง คงเวลาอัปเดตเดิมไว้ เพื่อไม่ให้ดูเหมือนข้อมูลใหม่
@@ -266,6 +338,7 @@ def publish():
     except Exception as e:
         log(f"อัปโหลดหน้าเว็บไม่สำเร็จ {type(e).__name__}: {e}")
         return False
+
 
 def render(hist, state):
     start = D.date.fromisoformat(min(hist))
