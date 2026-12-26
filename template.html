@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#eef3f2;--card:#fff;--ink:#14272c;--mut:#56696e;--line:#dbe4e3;--acc:#0f5566;--onacc:#fff;--soft:#e2f0ef;--warn:#fff1cf;--warnink:#4d3a00;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--band:#0f555612;
---deep:#0c3844;--deepink:#f2f8f7;--deepmut:#a9c6ca;--river:#5cbccb;--canal:#a5d68c}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1517;--card:#142023;--ink:#e6efee;--mut:#94a8ac;--line:#26363a;--acc:#6cc5d2;--onacc:#08272e;--soft:#17323a;--warn:#33290f;--warnink:#f6dfa0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--band:#6cc5d218;--deep:#0a2a33}}
+--deep:#0c3844;--deepink:#f2f8f7;--deepmut:#a9c6ca;--river:#4fb0dc;--canal:#7fc47a;--ok:#1d9a5b;--mid:#e39a00;--bad:#d53a2f;--box:#f3f7f7}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1517;--card:#142023;--ink:#e6efee;--mut:#94a8ac;--line:#26363a;--acc:#6cc5d2;--onacc:#08272e;--soft:#17323a;--warn:#33290f;--warnink:#f6dfa0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--band:#6cc5d218;--deep:#0a2a33;--river:#2f8ab5;--canal:#4f9a55;--ok:#35b673;--mid:#e5a72b;--bad:#ee6055;--box:#1b2b2f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
 .in,main{max-width:1200px;margin:0 auto;padding:0 20px}
@@ -21,10 +21,13 @@ main{padding-top:28px;padding-bottom:48px}
 h1{font-size:18px;font-weight:600;margin:0}.hero .sub{color:var(--deepmut)}
 .head{font-size:clamp(24px,3.4vw,36px);font-weight:600;line-height:1.35;margin:14px 0 22px;max-width:25em;text-wrap:balance}
 .head p{font-size:16px;font-weight:400;color:var(--deepmut);margin:8px 0 0;line-height:1.5}
-#river{margin:0}#river figcaption{color:var(--deepmut);font-size:14px;margin-top:14px}
-#river text{fill:var(--deepmut);font-size:14px}#river .v{fill:var(--deepink);font-size:27px;font-weight:600}#river .u{font-size:14px;font-weight:400;fill:var(--deepmut)}
-#river path{fill:none;stroke-linecap:round;stroke-linejoin:round}#river .go{stroke:#fff;stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:3 15;animation:go 1.6s linear infinite}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;margin-bottom:20px}.map h2{font-size:24px}.map h3{font-size:16px;font-weight:600;margin:0 0 8px}.map aside>div{border-top:1px solid var(--line);padding:16px 0}.map aside>div:first-child{border-top:0;padding-top:0}
+#river{margin:14px 0 0;max-width:760px}#river text{fill:var(--ink);font-size:14px}#river .m{fill:var(--mut);font-size:13px}#river .v{font-size:23px;font-weight:600}#river .h{font-weight:600;font-size:15px}#river .on{fill:#fff}#river .halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+#river path.w{fill:none;stroke-linecap:round;stroke-linejoin:round}#river .go{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.5;stroke-dasharray:3 15;animation:go 1.6s linear infinite}
 @keyframes go{to{stroke-dashoffset:-18}}@media(prefers-reduced-motion:reduce){#river .go{animation:none}}
+.key{list-style:none;margin:0;padding:0;font-size:15px}.key li{display:flex;gap:10px;align-items:center;padding:3px 0}.key i{flex:none;width:14px;height:14px;border-radius:50%}.key i.l{height:7px;border-radius:4px;width:24px}
+.lad{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.45}.lad li{padding:7px 10px;border-left:4px solid var(--line);margin-bottom:4px}.lad b{display:block;font-weight:600}.lad .now{border-color:var(--ok);background:var(--soft);border-radius:0 8px 8px 0}.lad .now.w{border-color:var(--bad)}
+.time{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;font-size:15px}.time dd{margin:0;font-weight:600;text-align:right}
 h2{font-size:19px;font-weight:600;margin:0 0 2px;line-height:1.4}
 .sub,.note{color:var(--mut);font-size:14px;margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
@@ -44,6 +47,7 @@ button{cursor:pointer}button:hover{border-color:var(--acc)}button[aria-pressed=t
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:14px}th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}tbody tr:last-child td{border-bottom:0}
 .track{background:var(--line);height:8px;border-radius:4px;min-width:64px}.track div{background:var(--acc);height:8px;border-radius:4px}
+@media(max-width:1000px){.map{grid-template-columns:minmax(0,1fr)}.map aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}.map aside>div:first-child{border-top:1px solid var(--line);padding-top:16px}}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#canal th:last-child,#canal td:last-child{display:none}#canal th:nth-child(4),#canal td:nth-child(4){padding-right:0}.in,main{padding-left:16px;padding-right:16px}.card{padding:16px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form label:first-child{grid-column:1/-1}.trend .bar{width:100%}.trend button{flex:1;padding:7px 4px}}
 </style>
@@ -53,9 +57,13 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-spa
 <header class="hero"><div class="in">
 <div class="top"><h1>น้ำเขื่อนเจ้าพระยาวันนี้</h1><p class="sub" id="upd"></p></div>
 <div class="head" id="head" aria-live="polite"></div>
-<figure id="river"></figure>
 </div></header>
 <main><div id="alerts"></div>
+<section class="card map"><div><h2>แผนที่น้ำลุ่มเจ้าพระยา</h2><p class="sub" id="mapsub"></p><figure id="river"></figure></div>
+<aside><div><h3>วิธีอ่าน</h3><ul class="key"><li><i class="l" style="background:var(--river)"></i>แม่น้ำ เส้นยิ่งหนา น้ำยิ่งมาก</li><li><i class="l" style="background:var(--canal)"></i>น้ำที่แยกเข้าคลองส่งน้ำ</li><li><i style="background:var(--ok)"></i>ปกติ ไม่ถึง 80% ของที่รับได้</li><li><i style="background:var(--mid)"></i>เฝ้าระวัง 80–100%</li><li><i style="background:var(--bad)"></i>เกินที่รับได้</li></ul><p class="note" style="margin-top:8px">ตัวเลขใหญ่คือน้ำที่ไหลผ่าน หน่วย ลบ.ม. ต่อวินาที</p></div>
+<div id="live"></div>
+<div><h3>ปล่อยท้ายเขื่อนเท่าไหร่จึงกระทบ</h3><ul class="lad" id="lad"></ul></div>
+<div><h3>น้ำใช้เวลาเดินทาง</h3><dl class="time"><dt>เขื่อนภูมิพล → นครสวรรค์</dt><dd>3 วัน 5 ชม.</dd><dt>นครสวรรค์ → เขื่อนเจ้าพระยา</dt><dd>1 วัน 3 ชม.</dd><dt>เขื่อนเจ้าพระยา → ปทุมธานี</dt><dd>1 วัน 22 ชม.</dd></dl><p class="note" style="margin-top:8px">ค่าช่วงฤดูฝน เกณฑ์ผลกระทบและเวลาเดินทางจากผังบริหารจัดการน้ำของกรมชลประทาน 26 ธ.ค. 2569</p></div></aside></section>
 <section class="two">
  <div class="card"><h2>ควรปล่อยเท่าไหร่</h2><p class="sub" id="calcsrc"></p>
   <div class="form"><label>ระดับเป้าหมาย ม.(รทก.)<input id="tgt" type="number" step="0.01"></label><label>ถึงเป้าในกี่วัน<input id="days" type="number" min="1" step="1"></label><label>ท้ายเขื่อนขั้นต่ำ ลบ.ม./วิ<input id="min" type="number" min="0" step="1"></label></div>
@@ -94,24 +102,46 @@ alerts();
 const q=C.c2_6[b],r=C.c13_6[b],can=C.can[b],lv=C.up_6[b],K=10,bal=q-r-can;
 (function(){const big=q>=800,m=Math.abs(bal);let h=big?'C.2 อยู่ที่ '+f(q)+' ลบ.ม./วินาที เข้าช่วงน้ำมาก ให้ใช้แผนรับน้ำหลาก':m<20?'น้ำเข้าและน้ำออกใกล้เคียงกัน':bal<0?'น้ำออกมากกว่าน้ำเข้า '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มลดลง':'น้ำเข้ามากกว่าน้ำออก '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มสูงขึ้น';
  $('head').innerHTML=h.replace(/[\d,]+ ลบ\.ม\.\/วินาที/g,'<span style="white-space:nowrap">$&</span>')+'<p>น้ำเข้า C.2 '+f(q)+' · เข้าคลอง '+f(can)+' · ปล่อยท้ายเขื่อน '+f(r)+' (ค่า 06.00 น. วันที่ '+ds(b)+')</p>'})();
-/* ผังลำน้ำ: ความหนาเส้นตามปริมาณน้ำ */
-function river(){const el=$('river'),W=Math.max(300,el.clientWidth),nar=W<760,L=S.latest,c=lastOf(C.can),m=lastOf(C.bv),val=k=>L[k]?L[k].v:null,ref=L.c2;
- const bo=ok(C.bo[m])?C.bo[m]*1e6/86400:null,F={bo,p17:val('p17'),n67:val('n67'),c2:val('c2'),c13:val('c13'),E:C.E[c],W:C.W[c]},mx=Math.max(300,...Object.values(F).filter(ok)),w=k=>Math.max(3,(F[k]||0)/mx*(nar?20:30));
- const dl=(k,d=0)=>{const x=L[k];if(!x)return'ไม่มีข้อมูล';const i=idx(x.d),p=i>0?C[k][i-1]:null;if(ref&&(x.d!==ref.d||x.h!==ref.h))return'ค่าเมื่อ '+ds(i,0)+' '+x.h+'.00 น.';if(!ok(p))return'';const s=sg(x.v-p,d);return s==='เท่าเดิม'?'เท่าเมื่อวาน':s+' จากเมื่อวาน'},dc=k=>{const a=C[k][c],b=C[k][c-1];if(!ok(a)||!ok(b))return'';const s=sg(a-b);return s==='เท่าเดิม'?'เท่าเมื่อวาน':s+' จากเมื่อวาน'};
- const line=(k,d,col)=>'<path d="'+d+'" stroke="var(--'+(col||'river')+')" stroke-width="'+w(k).toFixed(1)+'"/><path class="go" d="'+d+'"/>',lab=(x,y,n,v,u,s,a='start')=>'<g text-anchor="'+a+'"><text x="'+x+'" y="'+y+'">'+n+'</text><text class="v" x="'+x+'" y="'+(y+28)+'">'+v+(u?'<tspan class="u" dx="5">'+u+'</tspan>':'')+'</text><text x="'+x+'" y="'+(y+47)+'">'+s+'</text></g>';
- const lv=ok(val('up'))?f(val('up'),2):'–',bs='น้ำในเขื่อน '+f(C.bp[m],1)+'%';let g,H;
- if(!nar){H=398;const x=r=>+(r*W).toFixed(1),T=95,M=202,B=300,D=x(.7);
-  g=line('E',`M${D-10} ${M}C${x(.75)} ${M} ${x(.74)} ${T} ${x(.8)} ${T}H${W-8}`,'canal')+line('W',`M${D-10} ${M}C${x(.75)} ${M} ${x(.74)} ${B} ${x(.8)} ${B}H${W-8}`,'canal')+line('bo',`M8 ${T}H${x(.24)}`)+line('p17',`M${x(.24)} ${T}H${x(.33)}C${x(.39)} ${T} ${x(.38)} ${M} ${x(.44)} ${M}`)+line('n67',`M8 ${B}H${x(.33)}C${x(.39)} ${B} ${x(.38)} ${M} ${x(.44)} ${M}`)+line('c2',`M${x(.44)} ${M}H${D}`)+line('c13',`M${D} ${M}H${W-8}`)
-  +`<rect x="${D-5}" y="${M-34}" width="10" height="68" rx="3" fill="var(--deepink)"/>`
-  +lab(2,24,'เขื่อนภูมิพลระบาย',f(C.bo[m],1),'ล้าน/วัน',bs)+lab(x(.24),24,'P.17 ปลายน้ำปิง',f(F.p17),'',dl('p17'))+lab(2,336,'N.67 น้ำน่าน+ยม',f(F.n67),'',dl('n67'))+lab(x(.47),131,'C.2 นครสวรรค์',f(F.c2),'',dl('c2'))+lab(D-14,250,'ระดับหน้าเขื่อนเจ้าพระยา',lv,'ม.',dl('up',2),'end')
-  +lab(x(.8),24,'เข้าคลองฝั่งตะวันออก',f(F.E),'',dc('E'))+lab(x(.8),131,'C.13 ท้ายเขื่อน',f(F.c13),'',dl('c13'))+lab(x(.8),336,'เข้าคลองฝั่งตะวันตก',f(F.W),'',dc('W'))}
- else{H=510;const M=W*.5,a=14,n=W*.56,l=W*.13,r=W*.87;
-  g=line('W',`M${M} 338C${M} 375 ${l} 355 ${l} 392V425`,'canal')+line('E',`M${M} 338C${M} 375 ${r} 355 ${r} 392V425`,'canal')+line('bo',`M${a} 12V84`)+line('p17',`M${a} 84V160C${a} 205 ${M} 180 ${M} 225`)+line('n67',`M${n} 90V160C${n} 195 ${M} 185 ${M} 225`)+line('c2',`M${M} 225V348`)+line('c13',`M${M} 348V425`)
-  +`<rect x="${M-32}" y="343" width="64" height="10" rx="3" fill="var(--deepink)"/>`
-  +lab(a+20,20,'เขื่อนภูมิพลระบาย',f(C.bo[m],1),'ล้าน/วัน',bs)+lab(a+20,106,'P.17 น้ำปิง',f(F.p17),'',dl('p17'))+lab(n+20,106,'N.67 น่าน+ยม',f(F.n67),'',dl('n67'))+lab(M+22,252,'C.2 นครสวรรค์',f(F.c2),'',dl('c2'))+lab(M-22,252,'ระดับหน้าเขื่อน',lv,'ม.',dl('up',2),'end')
-  +lab(l-W*.13,456,'คลองตะวันตก',f(F.W),'',dc('W'))+lab(M,456,'C.13 ท้ายเขื่อน',f(F.c13),'',dl('c13'),'middle')+lab(W,456,'คลองตะวันออก',f(F.E),'',dc('E'),'end')}
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ผังน้ำ: ภูมิพลระบาย ${f(C.bo[m],1)} ล้าน ลบ.ม. ต่อวัน, P.17 ${f(F.p17)}, N.67 ${f(F.n67)}, C.2 ${f(F.c2)}, ระดับหน้าเขื่อน ${lv} เมตร, เข้าคลองตะวันออก ${f(F.E)}, ตะวันตก ${f(F.W)}, ท้ายเขื่อน ${f(F.c13)} ลบ.ม. ต่อวินาที">${g}</svg><figcaption>ตัวเลขเป็น ลบ.ม./วินาที เส้นหนา = น้ำมาก · สถานี ${ref?ds(idx(ref.d),0)+' '+ref.h+'.00 น.':'–'} · คลอง ${ds(c,0)} 6.00 น. · ภูมิพลมีน้ำใช้การ ${f(C.bv[m]-3800)} ล้าน ลบ.ม.</figcaption>`}
+/* แผนที่ลำน้ำ: ทุกค่าเป็น 06.00 น. ความหนาเส้นตามปริมาณน้ำ */
+function river(){const el=$('river'),W=Math.min(760,Math.max(300,el.clientWidth)),nar=W<560,M=S.map||{st:{}},DM=(S.dams||{}).x||{},H=1218,P=nar?24:W*.11,N=W*(nar?.63:.68),X=W/2,cw=nar?Math.min(152,W*.43):210,kw=nar?W*.29:180;
+ const st=c=>M.st[c]||[],cms=k=>DM[k]&&ok(DM[k].o)?DM[k].o*1e6/86400:null,V=C.v[C.v.length-(n-b)]||[],col=(v,c)=>!ok(v)||!c?'var(--mut)':v>c?'var(--bad)':v>=.8*c?'var(--mid)':'var(--ok)';
+ const mx=Math.max(400,q,r),w=v=>ok(v)?Math.max(4,v/mx*(nar?22:30)):4;
+ const line=(d,v,c='river')=>`<path class="w" d="${d}" stroke="var(--${c})" stroke-width="${w(v).toFixed(1)}"/><path class="go" d="${d}"/>`;
+ const tx=(x,y,s,c='',a='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
+ const dam=(x,y,ww,k,name,sub)=>{const D=DM[k]||{},pc=ok(D.p)?Math.min(100,D.p):0;return`<g><rect x="${x}" y="${y}" width="${ww}" height="${sub?92:74}" rx="10" fill="var(--box)" stroke="var(--line)"/>${tx(x+10,y+21,name,'h')}<rect x="${x+10}" y="${y+31}" width="${ww-20}" height="9" rx="4.5" fill="var(--line)"/><rect x="${x+10}" y="${y+31}" width="${(ww-20)*pc/100}" height="9" rx="4.5" fill="var(--river)"/>${tx(x+10,y+60,(nar&&ww<130?'':'มีน้ำ ')+f(D.p)+'%')}${sub?tx(x+10,y+80,'ปล่อย '+f(cms(k)),'m'):''}</g>`};
+ const sta=(x,y,name,v,c,note,a='start',rx=x)=>{const s=a==='end'?-1:1,lx=rx+s*(nar?18:24);return`<circle cx="${x}" cy="${y}" r="8" fill="${col(v,c)}" stroke="var(--card)" stroke-width="3"/>${tx(lx,y-15,name,'m halo',a)}${tx(lx,y+9,f(v),'v halo',a)}${note?tx(lx,y+27,note,'m halo',a):''}`};
+ const pct=(v,c)=>ok(v)&&c?f(v/c*100)+'% ของที่รับได้':'';
+ const pill=(x,y,s)=>{const ww=nar?74:90;return`<rect x="${x-ww/2}" y="${y}" width="${ww}" height="26" rx="13" fill="var(--deep)"/>${tx(x,y+18,s,'on','middle')}`};
+ const conf=488,dy=832,we=[3,4,5,6,7],ea=[0,1,2],SH=['ชัยนาท-ป่าสัก','ชัยนาท-อยุธยา','คลองเล็กอื่น ๆ','มะขามเฒ่า-อู่ทอง','มะขามเฒ่า-กระเสียว',nar?'พลเทพ':'พลเทพ (แม่น้ำสุพรรณ)',nar?'บรมธาตุ':'บรมธาตุ (แม่น้ำน้อย)','คลองเล็กอื่น ๆ'];
+ let g='';
+ /* แม่น้ำ */
+ g+=line(`M${W*(nar?.5:.45)} 26V300C${W*(nar?.5:.45)} 345 ${N} 325 ${N} 372`,null)+line(`M${W-20} 208H${N}`,cms('kn'));
+ g+=line(`M${P} 130V228`,cms('bb'))+line(`M${P} 228V340`,st('P.7A')[0])+line(`M${P} 340V404C${P} 462 ${X} 424 ${X} ${conf}`,st('P.17')[0]);
+ g+=line(`M${N} 130V272`,cms('sk'))+line(`M${N} 272V384`,st('N.5A')[0])+line(`M${N} 384V410C${N} 455 ${X} 438 ${X} ${conf}`,st('N.67')[0]);
+ /* คลอง */
+ const y0=632,dyr=39,arm=(i,y,left)=>{const v=V[i],x0=left?4:W-4;return line(`M${X} ${y-12}C${X} ${y} ${X} ${y} ${X+(left?-14:14)} ${y}H${x0}`,v,'canal')+(CAP[i]?`<circle cx="${x0+(left?4:-4)}" cy="${y-13}" r="5" fill="${col(v,CAP[i])}"/>`:'')+(left?tx(20,y-8,SH[i],'')+tx(X-(nar?20:26),y-8,f(v),'h','end'):tx(X+(nar?20:26),y-8,f(v),'h')+tx(W-20,y-8,SH[i],'','end'))};
+ let ca='';if(V.length){we.forEach((i,j)=>ca+=arm(i,y0+j*dyr,1));ea.forEach((i,j)=>ca+=arm(i,y0+j*dyr,0))}else ca=line(`M${X} 640H4`,C.W[b],'canal')+line(`M${X} 640H${W-4}`,C.E[b],'canal');
+ g+=ca+line(`M${X} ${conf}V${dy}`,q);
+ /* ท้ายเขื่อน */
+ g+=line(`M${W-(nar?30:60)} 1010V1052C${W-(nar?30:60)} 1086 ${X+40} 1076 ${X} 1100`,M.r6)+line(`M${X} ${dy}V1190`,r);
+ /* ป้าย */
+ g+=pill(W*(nar?.5:.45),2,'แม่น้ำยม')+pill(cw/2,2,'แม่น้ำปิง')+pill(W-cw/2,2,'แม่น้ำน่าน');
+ g+=dam(0,40,cw,'bb','เขื่อนภูมิพล',1)+dam(W-cw,40,cw,'sk','เขื่อนสิริกิติ์',1)+dam(W-kw,166,kw,'kn',nar?'แควน้อย':'เขื่อนแควน้อย',1);
+ g+=sta(P,236,'P.7A กำแพงเพชร',st('P.7A')[0],st('P.7A')[2],pct(st('P.7A')[0],st('P.7A')[2]))+sta(P,346,'P.17 ปลายน้ำปิง',st('P.17')[0],st('P.17')[2],pct(st('P.17')[0],st('P.17')[2]));
+ g+=sta(N,296,'N.5A พิษณุโลก',st('N.5A')[0],st('N.5A')[2],pct(st('N.5A')[0],st('N.5A')[2]))+sta(N,392,nar?'N.67 น่าน+ยม':'N.67 น้ำน่านรวมยม',st('N.67')[0],st('N.67')[2],pct(st('N.67')[0],st('N.67')[2]));
+ g+=sta(X,528,'C.2 นครสวรรค์',q,3735,pct(q,3735))+tx(X-(nar?20:26),520,'น้ำเหนือทั้งหมด','h halo','end')+tx(X-(nar?20:26),539,'รวมกันที่นี่','m halo','end');
+ g+=tx(4,596,'เข้าคลองฝั่งตะวันตก','m')+tx(X-(nar?20:26),596,f(C.W[b]),'h','end')+tx(W-4,596,'ฝั่งตะวันออก','m','end')+tx(X+(nar?20:26),596,f(C.E[b]),'h');
+ const bw=nar?232:270;g+=`<rect x="${X-bw/2}" y="${dy-10}" width="${bw}" height="62" rx="12" fill="var(--deep)"/>`+tx(X,dy+14,'เขื่อนเจ้าพระยา','on','middle')+`<text x="${X}" y="${dy+39}" text-anchor="middle" class="on" style="font-size:19px;font-weight:600">ระดับหน้าเขื่อน ${f(lv,2)} ม.</text>`;
+ g+=sta(X,936,'C.13 ปล่อยท้ายเขื่อน',r,2720,pct(r,2720));
+ g+=dam(W-(nar?118:kw),978,nar?118:kw,'ps',nar?'ป่าสักฯ':'เขื่อนป่าสักชลสิทธิ์',0)+tx(X+(nar?16:30),1128,'น้ำป่าสักไหลมารวม '+f(M.r6),'m halo');
+ [['ชัยนาท',918],['สิงห์บุรี',976],['อ่างทอง',1034],['อยุธยา',1100],['กรุงเทพฯ',1160]].forEach(([s,y])=>g+=`<circle cx="${X}" cy="${y===918?-99:y}" r="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`+tx(X-(nar?20:26),y+5,s,'halo','end'));
+ g+=`<rect x="0" y="1186" width="${W}" height="32" rx="10" fill="var(--river)"/>`+tx(X,1208,'อ่าวไทย','h on','middle');
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="แผนที่น้ำ: เขื่อนภูมิพล ${f((DM.bb||{}).p)}% สิริกิติ์ ${f((DM.sk||{}).p)}% C.2 ${f(q)} เข้าคลอง ${f(can)} ระดับหน้าเขื่อน ${f(lv,2)} เมตร ท้ายเขื่อน ${f(r)} ลบ.ม. ต่อวินาที">${g}</svg>`;
+ $('mapsub').textContent='ค่าเวลา 06.00 น. วันที่ '+ds(b)+(M.d&&idx(M.d)!==b?' · สถานีต้นน้ำของวันที่ '+ds(idx(M.d),0):'')}
 river();
+(function(){const L=S.latest,u=L.c2;if(u&&(idx(u.d)>b||(idx(u.d)===b&&u.h>6)))$('live').innerHTML='<h3>ล่าสุด '+u.h+'.00 น. '+ds(idx(u.d),0)+'</h3><dl class="time"><dt>C.2 นครสวรรค์</dt><dd>'+f(L.c2.v)+'</dd><dt>C.13 ท้ายเขื่อน</dt><dd>'+f((L.c13||{}).v)+'</dd><dt>ระดับหน้าเขื่อน</dt><dd>'+f((L.up||{}).v,2)+' ม.</dd></dl>';else $('live').remove();
+ const Z=[[0,700,'ไม่ถึง 700','ยังไม่ถึงเกณฑ์กระทบพื้นที่ท้ายเขื่อน'],[700,1300,'700–1,300','เริ่มกระทบที่ลุ่มต่ำ จ.พระนครศรีอยุธยา'],[1300,1500,'1,300–1,500','ขยายถึง จ.อ่างทอง'],[1500,2600,'1,500–2,600','ขยายถึง จ.สิงห์บุรี และ จ.ชัยนาท'],[2600,1e9,'เกิน 2,600','ระดับสูงสุดในเกณฑ์ กระทบหลายอำเภอ']];
+ $('lad').innerHTML=Z.map(z=>{const on=r>=z[0]&&r<z[1];return'<li class="'+(on?'now'+(z[0]?' w':''):'')+'"><b>'+z[2]+(on?' · ตอนนี้ '+f(r):'')+'</b>'+z[3]+'</li>'}).join('')})();
 /* เครื่องคำนวณ สูตรเดียวกับชีต "คำนวณรายวัน" */
 const vv=C.v[C.v.length-(n-b)]||null,store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 $('tgt').value=lv.toFixed(2);$('days').value=store.get('days')||3;$('min').value=store.get('min')||70;
