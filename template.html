@@ -51,11 +51,11 @@ th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white
  <div class="card"><h2>น้ำเข้าคลองแต่ละสาย</h2><p class="sub" id="cansub"></p><div class="scroll"><table id="canal"></table></div></div>
 </section>
 <div class="bar" id="range" role="group" aria-label="ช่วงเวลาของกราฟ"></div>
-<section class="card wide"><h2>น้ำเหนือถึงเขื่อนเจ้าพระยา</h2><p class="sub">เฉลี่ยรายวัน ลบ.ม./วินาที</p><div id="c1"></div></section>
-<section class="two"><div class="card"><h2>ระดับน้ำเหนือเขื่อนเจ้าพระยา</h2><p class="sub">เฉลี่ยรายวัน ม.(รทก.)</p><div id="c2"></div></div>
+<section class="card wide"><h2>น้ำเหนือถึงเขื่อนเจ้าพระยา</h2><p class="sub avg">เฉลี่ยรายวัน ลบ.ม./วินาที</p><div id="c1"></div></section>
+<section class="two"><div class="card"><h2>ระดับน้ำเหนือเขื่อนเจ้าพระยา</h2><p class="sub avg">เฉลี่ยรายวัน ม.(รทก.)</p><div id="c2"></div></div>
 <div class="card"><h2>เขื่อนภูมิพลระบาย</h2><p class="sub">ล้าน ลบ.ม. ต่อวัน</p><div id="c3"></div></div></section>
 <section class="card wide"><h2>เทียบกับปีก่อน ๆ</h2><div class="bar" style="margin-top:8px"><label for="met">ข้อมูล</label><select id="met"></select></div><div id="c4"></div></section>
-<section class="card wide"><h2>ตัวเลข 14 วันล่าสุด</h2><p class="sub">สถานีเป็นค่าเฉลี่ยรายวัน น้ำเข้าคลองเป็นค่า 06.00 น.</p><div class="scroll"><table id="tab"></table></div></section>
+<section class="card wide"><h2>ตัวเลข 14 วันล่าสุด</h2><p class="sub avg">น้ำเข้าคลองเป็นค่า 06.00 น. สถานีเป็นค่าเฉลี่ยรายวัน</p><div class="scroll"><table id="tab"></table></div></section>
 <p class="note">แหล่งข้อมูล: กรมชลประทาน (hyd-app-db.rid.go.th, app.rid.go.th/reservoir, รายงานสถานการณ์น้ำประจำวัน SWOC) ค่าที่กระโดดผิดจากชั่วโมงข้างเคียงถูกตัดออก</p>
 </main>
 <script>
@@ -72,6 +72,7 @@ const NM=['ชัยนาท-ป่าสัก (มโนรมย์)','ช�
 let b=n-1;while(b>0&&![C.c2_6[b],C.c13_6[b],C.up_6[b],C.can[b]].every(ok))b--;
 const lastOf=a=>{let i=n-1;while(i>0&&!ok(a[i]))i--;return i};
 $('upd').textContent='อัปเดต '+ds(tod)+' เวลา '+S.updated.slice(11,16)+' น.';
+if(S.report_since)document.querySelectorAll('.avg').forEach(e=>e.textContent+=' (ตั้งแต่ '+ds(idx(S.report_since))+' เป็นค่า 06.00 น.)');
 function alerts(){const a=[],now=Math.floor((Date.now()+7*36e5-t0)/DAY),nm={station:'สถานีวัดน้ำ',dam:'เขื่อนภูมิพล',canal:'น้ำเข้าคลอง'};
  if(now-tod>=1)a.push('ข้อมูลไม่ได้อัปเดตมา '+(now-tod)+' วัน ตัวเลขด้านล่างอาจไม่ใช่ของวันนี้');
  if(S.failed.length)a.push('รอบล่าสุดดึงข้อมูลไม่สำเร็จ: '+S.failed.map(x=>nm[x]).join(', ')+' จึงแสดงค่าเดิมล่าสุด');
@@ -81,7 +82,7 @@ const q=C.c2_6[b],r=C.c13_6[b],can=C.can[b],lv=C.up_6[b],K=10,bal=q-r-can;
 (function(){const big=q>=800,m=Math.abs(bal);let h=big?'C.2 อยู่ที่ '+f(q)+' ลบ.ม./วินาที เข้าช่วงน้ำมาก ให้ใช้แผนรับน้ำหลาก':m<20?'น้ำเข้าและน้ำออกใกล้เคียงกัน':bal<0?'น้ำออกมากกว่าน้ำเข้า '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มลดลง':'น้ำเข้ามากกว่าน้ำออก '+f(m)+' ลบ.ม./วินาที ระดับหน้าเขื่อนมีแนวโน้มสูงขึ้น';
  $('head').innerHTML=h+'<p>น้ำเข้า C.2 '+f(q)+' · เข้าคลอง '+f(can)+' · ปล่อยท้ายเขื่อน '+f(r)+' (ค่า 06.00 น. วันที่ '+ds(b)+')</p>'})();
 (function(){const L=S.latest,k=[['ระดับเหนือเขื่อนเจ้าพระยา','up','ม.(รทก.)',2],['C.2 นครสวรรค์','c2','ลบ.ม./วิ',0],['C.13 ท้ายเขื่อนเจ้าพระยา','c13','ลบ.ม./วิ',0],['P.17 ปลายน้ำปิง','p17','ลบ.ม./วิ',0],['N.67 น้ำน่าน+ยม','n67','ลบ.ม./วิ',0]];
- let h=k.map(([a,key,u,d])=>{const x=L[key];if(!x)return'';const i=idx(x.d);return card(a,f(x.v,d),u,'เทียบเฉลี่ยเมื่อวาน '+sg(ok(C[key][i-1])?x.v-C[key][i-1]:null,d),ds(i,0)+' '+x.h+'.00 น.')});
+ let h=k.map(([a,key,u,d])=>{const x=L[key];if(!x)return'';const i=idx(x.d);return card(a,f(x.v,d),u,(C.hrs[i-1]===1?'เทียบ 06.00 น. เมื่อวาน ':'เทียบเฉลี่ยเมื่อวาน ')+sg(ok(C[key][i-1])?x.v-C[key][i-1]:null,d),ds(i,0)+' '+x.h+'.00 น.')});
  const c=lastOf(C.can),m=lastOf(C.bv);
  h.splice(3,0,card('น้ำเข้าคลองรวม',f(C.can[c]),'ลบ.ม./วิ','เทียบวันก่อน '+sg(ok(C.can[c-1])?C.can[c]-C.can[c-1]:null),ds(c,0)+' 6.00 น.'));
  h.push(card('น้ำในเขื่อนภูมิพล',f(C.bp[m],1)+'%','','ใช้การได้ '+f(C.bv[m]-3800)+' ล้าน ลบ.ม.','ระบาย '+f(C.bo[m],1)+' ล้าน/วัน · '+ds(m,0)));
