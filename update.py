@@ -217,6 +217,24 @@ def report_map(raw):
     return {"st": st, "r6": num(m[1]) if m else None}
 
 
+def fetch_weather():
+    """พยากรณ์ฝน (มม.) และอุณหภูมิรายวันจาก Open-Meteo ข้อมูลประกอบเท่านั้น"""
+    spots = [("ชัยนาท", 15.19, 100.13), ("นครสวรรค์", 15.70, 100.13), ("ตาก (เขื่อนภูมิพล)", 17.24, 98.97)]
+    url = ("https://api.open-meteo.com/v1/forecast?latitude=" + ",".join(str(x[1]) for x in spots)
+           + "&longitude=" + ",".join(str(x[2]) for x in spots)
+           + "&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Asia%2FBangkok&forecast_days=9")
+    j = json.loads(get(url))
+    if len(j) != len(spots):
+        raise ValueError("จำนวนจังหวัดไม่ครบ")
+    out = {"d": j[0]["daily"]["time"], "p": []}
+    for (name, _, _), x in zip(spots, j):
+        v = x["daily"]
+        if v["time"] != out["d"]:
+            raise ValueError("วันที่ของแต่ละจังหวัดไม่ตรงกัน")
+        out["p"].append({"n": name, "r": v["precipitation_sum"], "hi": v["temperature_2m_max"], "lo": v["temperature_2m_min"]})
+    return out
+
+
 def report_plan(raw):
     """แผนจัดสรรน้ำหน้าแล้งของลุ่มเจ้าพระยา รวมทุกกิจกรรม (ล้าน ลบ.ม.)"""
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
@@ -345,6 +363,10 @@ def main():
         if rec:
             hist[k] = rec
         time.sleep(0.2)
+    try:
+        state["wx"] = {"at": now.isoformat(timespec="minutes"), **fetch_weather()}
+    except Exception as e:   # ใช้พยากรณ์รอบก่อนต่อไป หน้าเว็บบอกเวลาที่ดึงไว้
+        log(f"weather {type(e).__name__} {e}")
     for x, v in newest.items():
         old = state["latest"].get(x)
         if not old or (v["d"], v["h"]) >= (old["d"], old["h"]):
