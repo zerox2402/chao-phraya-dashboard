@@ -44,6 +44,9 @@ button{cursor:pointer}button:hover{border-color:var(--acc)}button[aria-pressed=t
 .tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
 .form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0;align-items:end}.form label{font-size:14px;color:var(--mut);line-height:1.4}.form input{width:100%;color:var(--ink);font-size:18px;font-weight:500;margin-top:4px;background:var(--bg)}
 .ans{background:var(--soft);border-radius:12px;padding:16px 18px;margin:0 0 14px}.ans .r{display:flex;flex-wrap:wrap;gap:6px 36px;margin-bottom:8px}.ans .r span{font-size:14px;color:var(--mut)}.ans .r b{display:block;font-size:34px;line-height:1.2;font-weight:600;color:var(--ink)}
+.dry h2{font-size:24px}.dry h3{font-size:16px;font-weight:600;margin:0 0 6px}.dry .two{margin:18px 0 22px;gap:32px}.big{font-size:34px;font-weight:600;line-height:1.25}.big small{font-size:16px;font-weight:400;color:var(--mut)}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--line);margin:10px 0 26px}.meter div{height:14px;border-radius:7px;background:var(--acc)}.meter i{position:absolute;top:-4px;width:2px;height:22px;background:var(--ink)}.meter span{position:absolute;top:19px;font-size:13px;color:var(--mut);white-space:nowrap;transform:translateX(-50%)}
+.dry label{font-size:15px}.dry label input{width:92px;margin:0 6px;font-size:18px;font-weight:500;background:var(--bg)}.dry p{margin:8px 0 0}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:500;font-size:14px}th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}tbody tr:last-child td{border-bottom:0}
 .track{background:var(--line);height:8px;border-radius:4px;min-width:64px}.track div{background:var(--acc);height:8px;border-radius:4px}
@@ -64,6 +67,9 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-spa
 <div id="live"></div>
 <div><h3>ปล่อยท้ายเขื่อนเท่าไหร่จึงกระทบ</h3><ul class="lad" id="lad"></ul></div>
 <div><h3>น้ำใช้เวลาเดินทาง</h3><dl class="time"><dt>เขื่อนภูมิพล → นครสวรรค์</dt><dd>3 วัน 5 ชม.</dd><dt>นครสวรรค์ → เขื่อนเจ้าพระยา</dt><dd>1 วัน 3 ชม.</dd><dt>เขื่อนเจ้าพระยา → ปทุมธานี</dt><dd>1 วัน 22 ชม.</dd></dl><p class="note" style="margin-top:8px">ค่าช่วงฤดูฝน เกณฑ์ผลกระทบและเวลาเดินทางจากผังบริหารจัดการน้ำของกรมชลประทาน 26 ธ.ค. 2569</p></div></aside></section>
+<section class="card wide dry" id="dry"><h2>น้ำจะพอถึงสิ้นแล้งไหม</h2><p class="sub">น้ำใช้การรวม 4 เขื่อนหลัก (ภูมิพล สิริกิติ์ แควน้อย ป่าสัก) ช่วง 1 พ.ย. ถึง 30 เม.ย. หน่วยล้าน ลบ.ม.</p>
+<div class="two"><div><h3>ใช้ไปเทียบแผน</h3><div id="dryplan"></div></div><div><h3>คาดน้ำเหลือสิ้น เม.ย.</h3><label>ถ้าปล่อยเฉลี่ยวันละ<input id="dryr" type="number" min="0" step="1">ล้าน ลบ.ม.</label><div id="dryf" aria-live="polite"></div></div></div>
+<h3>น้ำใช้การเทียบฤดูแล้งก่อน ๆ</h3><div id="dryc"></div><div class="scroll" style="margin-top:14px"><table id="dryt"></table></div><p class="note" id="dryn" style="margin-top:10px"></p></section>
 <section class="two">
  <div class="card"><h2>ควรปล่อยเท่าไหร่</h2><p class="sub" id="calcsrc"></p>
   <div class="form"><label>ระดับเป้าหมาย ม.(รทก.)<input id="tgt" type="number" step="0.01"></label><label>ถึงเป้าในกี่วัน<input id="days" type="number" min="1" step="1"></label><label>ท้ายเขื่อนขั้นต่ำ ลบ.ม./วิ<input id="min" type="number" min="0" step="1"></label></div>
@@ -163,12 +169,36 @@ function chart(id,ser,labels,ticks,o){const el=$(id),W=Math.max(280,el.clientWid
  if(o.band){const a=Math.max(lo,o.band[0]),b=Math.min(hi,o.band[1]);if(b>a)g+='<rect x="'+l+'" y="'+y(b)+'" width="'+(W-l-rt)+'" height="'+(y(a)-y(b))+'" fill="var(--band)"/>'}
  for(let v=lo;v<=hi+st/2;v+=st)g+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+f(v,dc)+'</text>';
  ticks.forEach(([i,s])=>g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="'+(i>N*.96?'end':i<N*.02?'start':'middle')+'">'+s+'</text>');
- ser.forEach(s=>{let d='',pen=0;s.v.forEach((v,i)=>{if(!ok(v)){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1});g+='<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round" stroke-linecap="round"/>'});
+ ser.forEach(s=>{let d='',pen=0;s.v.forEach((v,i)=>{if(!ok(v)){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1});g+='<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round"'+(s.dash?' stroke-dasharray="7 6"':' stroke-linecap="round"')+'/>'});
  el.innerHTML=(ser.length>1?'<div class="leg">'+ser.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').join('')+'</div>':'')+'<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.a+'">'+g+'<line class="cx" y1="'+tp+'" y2="'+(H-bt)+'" stroke="var(--mut)" visibility="hidden"/></svg><div class="tip"></div></div>';
  const pl=el.querySelector('.plot'),sv=el.querySelector('svg'),cx=el.querySelector('.cx'),tip=el.querySelector('.tip');
  pl.onpointermove=e=>{const bx=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-bx.left)*W/bx.width-l)/(W-l-rt)*(N-1))));cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
   tip.innerHTML='<b>'+labels[i]+'</b><br>'+ser.map(s=>'<i style="background:'+s.c+'"></i>'+s.n+' '+f(s.v[i],o.d||0)).join('<br>');tip.style.display='block';const px=x(i)*bx.width/W;tip.style.left=Math.max(0,px+14+tip.offsetWidth>bx.width?px-tip.offsetWidth-14:px+14)+'px';tip.style.top='8px'};
  pl.onpointerleave=()=>{cx.setAttribute('visibility','hidden');tip.style.display='none'}}
+/* หน้าแล้ง: น้ำที่ใช้ไปเทียบแผน และคาดน้ำเหลือสิ้น เม.ย. */
+let dryDraw=()=>{};
+(function(){const T=lastOf(C.u4),d=dt(T),mo=d.getUTCMonth(),dd=d.getUTCDate();if((mo>3&&mo<10)||T<tod-10){$('dry').remove();return}
+ const at=(y,m,x)=>Math.round((Date.UTC(y,m,x)-t0)/DAY),Y=mo>9?d.getUTCFullYear():d.getUTCFullYear()-1,same=y=>at(y+(mo<10?1:0),mo,dd),near=i=>{for(let k=0;k<4;k++)if(i-k>=0&&ok(C.u4[i-k]))return C.u4[i-k];return null},sum=(a,b)=>{let s=0;for(let i=Math.max(0,a);i<=b;i++)s+=C.o4[i]||0;return s},wk=i=>sum(i-6,i)/7,r100=x=>f(Math.round(x/100)*100),nm=y=>(y+543)+'/'+String(y+544).slice(2),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const now=C.u4[T],s0=at(Y,10,1),end=at(Y+1,3,30),left=end-T,used=sum(s0,T),gone=(T-s0+1)/(end-s0+1)*100,plan=S.plan&&S.plan.season===Y?S.plan.total:null,rate=wk(T);
+ const past=[1,2,3,4].map(j=>{const y=Y-j,a=same(y),e=at(y+1,3,30),u=near(a),z=near(e);return{y,used:sum(at(y,10,1),a),u,z,w:wk(a),n:e-a,g:ok(u)&&ok(z)?z-u+sum(a+1,e):null}}).filter(x=>at(x.y,10,1)>=0&&ok(x.g));
+ const G=past.map(x=>x.g),g=G.length?avg(G):0,glo=G.length?Math.min(...G):0,ghi=G.length?Math.max(...G):0,minz=past.length?Math.min(...past.map(x=>x.z)):null;
+ const err=past.length>1?Math.max(...past.map(x=>Math.abs(x.u-x.w*x.n+avg(past.filter(o=>o!==x).map(o=>o.g))-x.z))):null;
+ if(plan){const p=used/plan*100,df=p-gone,nd=left>0?(plan-used)/left:0,tot=used+rate*left;
+  $('dryplan').innerHTML='<div class="big">'+f(p)+'% <small>ใช้ไป '+f(used)+' จากแผน '+f(plan)+'</small></div><div class="meter" role="img" aria-label="ใช้ไป '+f(p)+'% ของแผน เวลาผ่านไป '+f(gone)+'%"><div style="width:'+Math.min(100,p)+'%"></div><i style="left:'+gone+'%"></i><span style="left:'+Math.min(80,Math.max(20,gone))+'%">เวลาผ่านไป '+f(gone)+'%</span></div><p><b>'+(Math.abs(df)<=3?'ใกล้เคียงแผน':df>0?'ใช้เร็วกว่าแผน':'ใช้ช้ากว่าแผน')+'</b> เมื่อเทียบแบบใช้เท่ากันทุกวัน</p>'+(left>0?'<p>'+(nd>0?'ถ้าจะให้อยู่ในแผน ต้องปล่อยเฉลี่ยไม่เกินวันละ <b>'+f(nd)+'</b> ตอนนี้ปล่อยอยู่ราววันละ <b>'+f(rate)+'</b> ถ้าคงไว้เท่านี้ จะใช้รวมราว '+r100(tot)+(tot>plan*1.01?' <b>เกินแผน '+f(tot/plan*100-100)+'%</b>':' ไม่เกินแผน'):'ใช้ครบแผนแล้ว')+'</p>':'')}
+ else $('dryplan').innerHTML='<div class="big">'+f(used)+' <small>ใช้ไปแล้ว</small></div><p>รายงานยังไม่ระบุแผนของฤดูนี้</p>';
+ const inp=$('dryr');inp.value=Math.round(rate);
+ dryDraw=()=>{const v=parseFloat(inp.value),good=v>=0,mid=good?now-v*left+g:null,lab=[],tk=[],N=181,mob=innerWidth<861;
+  if(!good)$('dryf').innerHTML='<p>กรอกจำนวนตั้งแต่ 0 ขึ้นไป</p>';
+  else $('dryf').innerHTML='<div class="big">'+(mid<=0?'หมดก่อนสิ้น เม.ย.':'ราว '+r100(mid)+' <small>จากที่มีตอนนี้ '+f(now)+'</small>')+'</div>'+(mid>0?'<p>'+(minz===null?'':mid<minz?'<b>น้อยกว่าสิ้น เม.ย. ของทุกปีในตาราง</b> (ต่ำสุดเดิม '+f(minz)+')':'ไม่ต่ำกว่าปีที่เหลือน้อยที่สุดในตาราง ('+f(minz)+')')+'</p>':'')+'<p class="note">คิดจากน้ำตอนนี้ ลบน้ำที่ปล่อยอีก '+left+' วัน แล้วบวกน้ำไหลเข้าสุทธิเฉลี่ย '+f(g)+' ตามฤดูแล้งก่อน ๆ (ต่ำสุด '+f(glo).replace('-','−')+' สูงสุด '+f(ghi)+')</p>';
+  for(let i=0;i<N;i++){const x=new Date(Date.UTC(2022,10,1+i));lab.push(x.getUTCDate()+' '+MO[x.getUTCMonth()]);if(x.getUTCDate()===1&&(!mob||x.getUTCMonth()%2===0))tk.push([i,MO[x.getUTCMonth()]])}
+  const pos=(y,i)=>{const x=new Date(Date.UTC(2022,10,1+i)),m=x.getUTCMonth();return at(y+(m<10?1:0),m,x.getUTCDate())},cs=['var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+  const ser=past.map((x,j)=>({n:nm(x.y),c:cs[j],w:1.8,v:lab.map((_,i)=>C.u4[pos(x.y,i)]??null)})).reverse();
+  if(good)ser.push({n:'คาดการณ์ (เส้นประ)',c:'var(--s1)',w:2.5,dash:1,v:lab.map((_,i)=>{const k=pos(Y,i);return k<T?null:left>0?Math.max(0,now+(mid-now)*(k-T)/left):null})});
+  ser.push({n:nm(Y),c:'var(--s1)',w:3.5,v:lab.map((_,i)=>{const k=pos(Y,i);return k<=T?C.u4[k]??null:null})});
+  chart('dryc',ser,lab,tk,{zero:1,h:mob?280:320,a:'กราฟน้ำใช้การ 4 เขื่อนหลักในฤดูแล้ง เทียบปีก่อน และเส้นคาดการณ์ถึงสิ้นเมษายน'});
+  $('dryt').innerHTML='<thead><tr><th>ฤดูแล้ง</th><th>ใช้ถึง '+ds(T,0)+'</th><th>เหลือ '+ds(T,0)+'</th><th>เหลือสิ้น เม.ย.</th></tr></thead><tbody><tr><td><b>'+nm(Y)+'</b></td><td><b>'+f(used)+'</b></td><td><b>'+f(now)+'</b></td><td><b>'+(good?(mid<=0?'คาดว่าหมด':'คาด '+r100(mid)):'–')+'</b></td></tr>'+past.map(x=>'<tr><td>'+nm(x.y)+'</td><td>'+f(x.used)+'</td><td>'+f(x.u)+'</td><td>'+f(x.z)+'</td></tr>').join('')+'</tbody>'};
+ inp.oninput=dryDraw;dryDraw();
+ $('dryn').textContent='น้ำที่ใช้ไปนับจากน้ำระบายของ 4 เขื่อน แผนจากรายงานประจำวันของกรมชลประทาน'+(err?' ลองใช้วิธีคาดนี้กับฤดูแล้งก่อน ๆ ผลจริงต่างไปได้ถึง '+r100(err)+' ล้าน ลบ.ม. เพราะการปล่อยน้ำมักเปลี่ยนกลางฤดู':'')})();
 let R=30;const RG=[[30,'30 วัน'],[90,'90 วัน'],[365,'1 ปี'],[99999,'ทั้งหมด']];
 function draw(){const a=Math.max(0,last-R+1),I=[];for(let i=a;i<=last;i++)I.push(i);const N=I.length,lab=I.map(i=>ds(i)),mob=innerWidth<861,k=mob?3:7,tk=[...Array(k+1)].map((_,j)=>{const i=Math.round(j*(N-1)/k);return[i,N>400?MO[dt(I[i]).getUTCMonth()]+' '+String(dt(I[i]).getUTCFullYear()+543).slice(2):ds(I[i],0)]}),s=c=>I.map(i=>C[c][i]),big=mob?{w:440,h:280}:{},half={w:mob?440:570,h:260},t2=mob?tk:tk.filter((_,j)=>j%2==0||j==7).filter((_,j,z)=>j<z.length-2||j==z.length-1);
  chart('c1',[{n:'C.2 นครสวรรค์',c:'var(--s1)',v:s('c2')},{n:'C.13 ท้ายเขื่อน',c:'var(--s2)',v:s('c13')},{n:'น้ำเข้าคลองรวม',c:'var(--s3)',v:s('can')},{n:'P.17 น้ำปิง',c:'var(--s4)',v:s('p17')},{n:'N.67 น้ำน่าน+ยม',c:'var(--s5)',v:s('n67')}],lab,tk,{zero:1,a:'กราฟปริมาณน้ำรายวัน 5 จุด',...big});
@@ -182,7 +212,7 @@ function year(){const m=MT[$('met').selectedIndex],Y=dt(tod).getUTCFullYear(),cs
  chart('c4',ser.reverse(),lab,tk,{zero:m[2],d:m[3],a:'กราฟเทียบรายปี '+m[1],...(mob?{w:440,h:280}:{})})}
 RG.forEach(([r,t])=>{const e=document.createElement('button');e.textContent=t;e.dataset.r=r;e.onclick=()=>{R=r;draw()};$('range').append(e)});
 $('met').innerHTML=MT.map(m=>'<option>'+m[1]+'</option>').join('');$('met').onchange=year;draw();
-let lw=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{river();draw()},120)}});
+let lw=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{river();dryDraw();draw()},120)}});
 (function(){let h='<thead><tr><th>วันที่</th><th>ระดับเหนือเขื่อน</th><th>C.2</th><th>C.13</th><th>เข้าคลอง</th><th>P.17</th><th>N.67</th><th>ภูมิพลระบาย (ล้าน/วัน)</th><th>น้ำในภูมิพล</th></tr></thead><tbody>';
  for(let i=last;i>last-14&&i>=0;i--)h+='<tr><td>'+ds(i)+'</td><td>'+f(C.up[i],2)+'</td><td>'+f(C.c2[i])+'</td><td>'+f(C.c13[i])+'</td><td>'+f(C.can[i])+'</td><td>'+f(C.p17[i])+'</td><td>'+f(C.n67[i])+'</td><td>'+f(C.bo[i],1)+'</td><td>'+f(C.bp[i],1)+'%</td></tr>';$('tab').innerHTML=h+'</tbody>'})();
 </script></body></html>
