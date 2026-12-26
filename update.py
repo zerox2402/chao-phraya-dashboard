@@ -181,6 +181,14 @@ def report_station(raw):
     return out
 
 
+def report_tail(raw):
+    """ระดับน้ำท้ายเขื่อนเจ้าพระยา 06.00 น. ม.(รทก.)"""
+    t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
+    m = re.search(r"C ?\. ?13 .{0,200}?เหน.{0,4}อ ?เข.{0,4}อน ?\+? ?1\d\.\d+.{0,80}?ทาย ?เข.{0,4}อน ?\+? ?(\d+\.\d+)", t)
+    v = num(m[1]) if m else None
+    return v if v and 4 < v < 18 else None
+
+
 def report_map(raw):
     """ค่าสำหรับแผนที่: [วันนี้, เมื่อวาน, ความจุ] ของสถานีต้นน้ำ และน้ำผ่านเขื่อนพระรามหก"""
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
@@ -278,6 +286,9 @@ def main():
                 m = report_map(raw)
                 if m["st"] and k >= state.get("map", {}).get("d", ""):
                     state["map"] = {"d": k, **m}
+                dn = report_tail(raw)
+                if dn is not None:
+                    rec["dn"] = dn
                 plan = report_plan(raw) if day.month in (11, 12, 1, 2, 3, 4) else None
                 if plan:
                     state["plan"] = {"season": day.year if day.month > 10 else day.year - 1, "total": plan}
@@ -383,7 +394,7 @@ def render(hist, state):
     n = (D.date.fromisoformat(max(hist)) - start).days + 1
     rows = [hist.get((start + D.timedelta(days=i)).isoformat(), {}) for i in range(n)]
     cols = {k: [r.get(k) for r in rows] for k in
-            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "E", "W", "bo", "bp", "bv", "u4", "o4")}
+            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "dn", "E", "W", "bo", "bp", "bv", "u4", "o4")}
     cols["v"] = [r.get("v") for r in rows[-40:]]
     data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
