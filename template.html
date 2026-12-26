@@ -112,7 +112,7 @@ function river(){const el=$('river'),W=Math.min(760,Math.max(300,el.clientWidth)
  const sta=(x,y,name,v,c,note,a='start',rx=x)=>{const s=a==='end'?-1:1,lx=rx+s*(nar?18:24);return`<circle cx="${x}" cy="${y}" r="8" fill="${col(v,c)}" stroke="var(--card)" stroke-width="3"/>${tx(lx,y-15,name,'m halo',a)}${tx(lx,y+9,f(v),'v halo',a)}${note?tx(lx,y+27,note,'m halo',a):''}`};
  const pct=(v,c)=>ok(v)&&c?f(v/c*100)+'% ของที่รับได้':'';
  const pill=(x,y,s)=>{const ww=nar?74:90;return`<rect x="${x-ww/2}" y="${y}" width="${ww}" height="26" rx="13" fill="var(--deep)"/>${tx(x,y+18,s,'on','middle')}`};
- const conf=488,dy=832,we=[3,4,5,6,7],ea=[0,1,2],SH=['ชัยนาท-ป่าสัก','ชัยนาท-อยุธยา','คลองเล็กอื่น ๆ','มะขามเฒ่า-อู่ทอง','มะขามเฒ่า-กระเสียว',nar?'พลเทพ':'พลเทพ (แม่น้ำสุพรรณ)',nar?'บรมธาตุ':'บรมธาตุ (แม่น้ำน้อย)','คลองเล็กอื่น ๆ'];
+ const conf=488,dy=832,we=[3,4,5,6,7],ea=[0,1,2],SH=['ชัยนาท-ป่าสัก','ชัยนาท-อยุธยา','คลองเล็กอื่น ๆ',nar?'มะขามฯ-อู่ทอง':'มะขามเฒ่า-อู่ทอง',nar?'มะขามฯ-กระเสียว':'มะขามเฒ่า-กระเสียว',nar?'พลเทพ':'พลเทพ (แม่น้ำสุพรรณ)',nar?'บรมธาตุ':'บรมธาตุ (แม่น้ำน้อย)','คลองเล็กอื่น ๆ'];
  let g='';
  /* แม่น้ำ */
  g+=line(`M${W*(nar?.5:.45)} 26V300C${W*(nar?.5:.45)} 345 ${N} 325 ${N} 372`,null)+line(`M${W-20} 208H${N}`,cms('kn'));
