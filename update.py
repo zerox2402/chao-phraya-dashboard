@@ -119,8 +119,7 @@ def fetch_station(day):
         good = [(h + 1, x) for h, x in enumerate(v) if x is not None]
         hrs.append(len(good))
         rec[name] = round(sum(x for _, x in good) / len(good), 3) if good else None
-        if name in ("c2", "c13", "up"):
-            rec[name + "_6"] = None if v[5] is None else round(v[5], 2)
+        rec[name + "_6"] = None if v[5] is None else round(v[5], 2)
         if good:
             latest[name] = {"v": round(good[-1][1], 2), "h": good[-1][0], "d": day.isoformat()}
     rec["hrs"] = min(hrs)
@@ -464,7 +463,7 @@ def main():
             if r.get("c2") is not None and r.get("c13") is not None and r.get("up") is not None:
                 if (rec.get("hrs") or 0) <= 1:   # ไม่ทับค่าเฉลี่ยรายชั่วโมงที่มีอยู่แล้ว
                     rec.update(r, hrs=1)
-                rec.update({f"{x}_6": r[x] for x in ("c2", "c13", "up")})
+                rec.update({f"{x}_6": r[x] for x in ("c2", "c13", "up", "p17", "n67") if r.get(x) is not None})
                 for x, v in r.items():
                     if v is not None:
                         newest[x] = {"v": v, "h": 6, "d": k}
@@ -577,7 +576,7 @@ def render(hist, state):
     n = (D.date.fromisoformat(max(hist)) - start).days + 1
     rows = [hist.get((start + D.timedelta(days=i)).isoformat(), {}) for i in range(n)]
     cols = {k: [r.get(k) for r in rows] for k in
-            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "dn", "E", "W", "bo", "so", "bp", "bv", "u4", "o4")}
+            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "p17_6", "n67_6", "dn", "E", "W", "bo", "so", "bp", "bv", "u4", "o4")}
     cols["v"] = [r.get("v") for r in rows[-40:]]
     cols["s"] = [r.get("s") for r in rows[-60:]]
     # ตารางน้ำทำนายของกรมอุทกศาสตร์ โหลดเก็บไว้ปีละครั้งใน tide.json
@@ -587,7 +586,9 @@ def render(hist, state):
     # แผนจัดสรรน้ำรายสัปดาห์ของภูมิพล + สิริกิติ์ ใส่ปีละครั้งใน plan.json
     season = str(t0.year if t0.month > 10 else t0.year - 1)
     pw = load(os.path.join(HERE, "plan.json"), {}).get(season)
-    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide, "pw": pw},
+    # ค่าสัมประสิทธิ์คาดการณ์ C.2 ฝึกจากค่า 06.00 น. ปี 2565-2569
+    fc = load(os.path.join(HERE, "forecast.json"), None)
+    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide, "pw": pw, "fc": fc},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(TEMPLATE, encoding="utf-8") as f:
         save(PAGE, f.read().replace("/*DATA*/null", data))
