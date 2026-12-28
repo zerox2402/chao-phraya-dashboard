@@ -250,14 +250,27 @@ def local_time(s):
     return D.datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(TZ)
 
 
-def fetch_live(now, c2_6=None):
+def fetch_live(now, c2_6=None, up_6=None):
     """ค่าล่าสุดระหว่างวันจากเว็บ Big Data กรมชลประทาน แสดงประกอบเท่านั้น ไม่เข้าสูตรและไม่เก็บลงประวัติ"""
     out = {"st": {}, "s": []}
     lim = {"C.2": 6000, "C.13": 6000, "P.17": 4000, "N.67": 4000}
 
     def fresh(t):
         return t and now - D.timedelta(hours=36) < local_time(t) <= now + D.timedelta(minutes=10)
-    for x in big_data("get_pier_all_agency"):
+    piers = big_data("get_pier_all_agency")
+    # ระดับเหนือเขื่อนระหว่างวัน: จุดวัดเหนือ ปตร.บรมธาตุ ห่างเขื่อน 3 กม. เทียบ 60 วัน ต่างจากเหนือเขื่อนราว 1 ซม. ในช่วงน้ำน้อย
+    # ใช้ ปตร.พลเทพ ยืนยันเมื่อค่ากระโดดจาก 06.00 น. เกิน 1 ม.
+    lev = {x.get("station_code"): x for x in piers
+           if x.get("station_code") in ("T.BorommathatRegulator", "T.PholarhepRegulator")
+           and num(x.get("wl_values_msl")) is not None and fresh(x.get("hourly_time_utc"))}
+    x = lev.get("T.BorommathatRegulator")
+    if x:
+        v, w = num(x["wl_values_msl"]), num(lev.get("T.PholarhepRegulator", {}).get("wl_values_msl"))
+        if 11 < v < 19 and (not up_6 or abs(v - up_6) <= 1 or (w is not None and abs(v - w) <= 0.3)):
+            out["up"] = {"t": local_time(x["hourly_time_utc"]).isoformat(timespec="minutes")[:16], "v": round(v, 2)}
+        else:
+            log(f"live level {v} ผิดปกติ ไม่ใช้")
+    for x in piers:
         c, v, t = x.get("station_code"), x.get("q_values"), x.get("hourly_time_utc")
         if c not in lim or not str(x.get("id")).startswith("RID_") or v is None or not fresh(t) or not 0 <= float(v) <= lim[c]:
             continue
@@ -346,6 +359,20 @@ def report_canal(raw):
          gate(w, "พลเทพ"), gate(w, "บรมธาต"), gate(w, "คลองเลอ?กอน")]
     ok = abs(sum(x or 0 for x in v[:3]) - te) <= 1 and abs(sum(x or 0 for x in v[3:]) - tw) <= 1
     return {"E": te, "W": tw, "v": v if ok else None}
+
+
+def live_only():
+    """รอบเสริมรายชั่วโมง: ดึงเฉพาะค่าระหว่างวันแล้วสร้างหน้าใหม่ ไม่แตะประวัติและแหล่งอื่น"""
+    now = D.datetime.now(TZ)
+    hist, state = load(HIST, {}), load(STATE, {})
+    r = hist.get(now.date().isoformat()) or hist[max(hist)]
+    try:
+        state["live"] = fetch_live(now, r.get("c2_6"), r.get("up_6"))
+        log("รอบเสริม " + json.dumps(state["live"].get("up"), ensure_ascii=False))
+    except Exception as e:
+        log(f"live {type(e).__name__} {e}")
+    render(hist, state)
+    return 0
 
 
 def main():
@@ -455,7 +482,7 @@ def main():
     except Exception as e:   # ใช้พยากรณ์รอบก่อนต่อไป หน้าเว็บบอกเวลาที่ดึงไว้
         log(f"weather {type(e).__name__} {e}")
     # สองชุดนี้เป็นข้อมูลประกอบ ถ้าดึงไม่ได้ให้คงค่ารอบก่อนไว้ หน้าเว็บบอกเวลาของค่าเอง
-    for key, job in (("live", lambda: fetch_live(now, hist.get(today.isoformat(), {}).get("c2_6"))), ("curve", fetch_curve)):
+    for key, job in (("live", lambda: fetch_live(now, *(hist.get(today.isoformat(), {}).get(x) for x in ("c2_6", "up_6")))), ("curve", fetch_curve)):
         try:
             state[key] = job()
         except Exception as e:
@@ -568,7 +595,7 @@ def render(hist, state):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main())
+        sys.exit(live_only() if "--live" in sys.argv else main())
     except Exception as e:
         log(f"ผิดพลาด {type(e).__name__}: {e}")
         raise
