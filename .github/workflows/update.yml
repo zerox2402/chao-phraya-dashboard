@@ -3,12 +3,18 @@ on:
   schedule:
     # 08:07, 12:07, 18:07 เวลาไทย (UTC+7)
     - cron: "7 1,5,11 * * *"
+    # รอบเสริมทุกชั่วโมง ดึงเฉพาะระดับน้ำและปริมาณน้ำระหว่างวัน
+    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       publish:
         description: เผยแพร่ผลขึ้นหน้าเว็บ
         type: boolean
         default: true
+      live:
+        description: ดึงเฉพาะค่าระหว่างวัน
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -16,6 +22,8 @@ permissions:
 concurrency:
   group: update
   cancel-in-progress: false
+env:
+  LIVE: ${{ (github.event.schedule == '37 * * * *' || inputs.live) && '--live' || '' }}
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -25,11 +33,13 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install --quiet pymupdf==2.3
-      - run: python -W ignore update.py
+      - run: python -W ignore update.py $LIVE
       - name: Show source status
         if: always()
         run: cat state.json
@@ -38,7 +48,7 @@ jobs:
         run: |
           git config user.name dashboard-bot
           git config user.email noreply@example.com
-          git add history.json state.json
+          if [ -z "$LIVE" ]; then git add history.json state.json; fi
           git diff --cached --quiet || git commit -q -m "data $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
           git push -q
           mkdir site
