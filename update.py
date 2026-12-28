@@ -28,6 +28,9 @@ REPORT = "https://water.rid.go.th/flood/flood/day"
 TZ = D.timezone(D.timedelta(hours=7))
 BIGDATA = "https://bigdata.rid.go.th/api/ma/dashboard/"
 HYD_PAGE = "https://hyd-app-db.rid.go.th/hydro5hd_admsl.html"
+# แผนลุ่มเจ้าพระยาในรายงานรวมน้ำที่ผันจากลุ่มแม่กลอง ต้องหักออกก่อนเทียบกับน้ำที่ 4 เขื่อนปล่อย
+# ปีฤดูแล้ง (ปีที่เริ่ม พ.ย.): ล้าน ลบ.ม. ที่มา: รายงานผู้บริหารกรมชลประทาน 28 ธ.ค. 2569 หน้า 29 (4 เขื่อน 8,000 + แม่กลอง 1,000)
+DIVERT = {2026: 1000}
 REFETCH_DAYS = 3   # ดึงซ้ำย้อนหลัง เผื่อต้นทางแก้ตัวเลข
 MAX_CATCHUP = 60   # ถ้าไม่ได้เปิดเครื่องนาน จะตามเก็บได้สูงสุดกี่วันต่อครั้ง
 
@@ -292,6 +295,33 @@ def fetch_curve():
     return {"d": days.pop(), "x": x}
 
 
+def parse_outlook(pages):
+    """น้ำใช้การ 4 เขื่อน ณ 1 พ.ค. ที่กรมชลประทานคาด: [ค่ากลางสถิติ (Per50%), ใช้ฝนคาดการณ์กรมอุตุฯ (TMD)]"""
+    for raw in pages:
+        t = re.sub(r"\s+", " ", raw)
+        if "Per50%" not in t or "(TMD)" not in t or "24,783" not in t or "18,075" not in t:
+            continue
+        v = [(num(a), int(b)) for a, b in re.findall(r"(\d{1,2},\d{3}) \((\d+)%\)", t)][-4:]
+        if len(v) != 4:
+            continue
+        # ตรวจกันอ่านสลับช่อง: ร้อยละต้องตรงกับความจุ และผลต่างต้องเท่ากับน้ำก้นอ่าง
+        good = all(abs(a / c * 100 - p) <= 1 for (a, p), c in zip(v, (24783, 18075, 24783, 18075)))
+        if good and all(abs(v[i][0] - v[i + 1][0] - (24783 - 18075)) < 40 for i in (0, 2)):
+            return [v[1][0], v[3][0]]
+    raise ValueError("อ่านค่าคาดการณ์ 1 พ.ค. ไม่ได้")
+
+
+def fetch_outlook(day):
+    """รายงานผู้บริหารไฟล์ใหญ่ราว 20 MB จึงดึงวันละครั้ง"""
+    mo = "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split()[day.month - 1]
+    name = f"สถานการณ์น้ำผู้บริหาร {day.day} {mo}{(day.year + 543) % 100}.pdf"
+    raw = get("https://water.rid.go.th/flood/news/" + urllib.parse.quote(name), tries=2, timeout=40)
+    sys.path.insert(0, os.path.join(HERE, "lib"))
+    import pymupdf
+    with pymupdf.open(stream=raw, filetype="pdf") as doc:
+        return parse_outlook(p.get_text() for p in doc)
+
+
 def report_plan(raw):
     """แผนจัดสรรน้ำหน้าแล้งของลุ่มเจ้าพระยา รวมทุกกิจกรรม (ล้าน ลบ.ม.)"""
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
@@ -430,6 +460,18 @@ def main():
             state[key] = job()
         except Exception as e:
             log(f"{key} {type(e).__name__} {e}")
+    if today.month in (11, 12, 1, 2, 3, 4):
+        season = today.year if today.month > 10 else today.year - 1
+        if state.get("plan"):
+            state["plan"]["divert"] = DIVERT.get(state["plan"]["season"])
+        for day in (today, today - D.timedelta(days=1)):
+            if state.get("outlook", {}).get("d", "") >= day.isoformat():
+                break
+            try:
+                state["outlook"] = {"d": day.isoformat(), "season": season, "v": fetch_outlook(day)}
+                break
+            except Exception as e:   # คงค่าเดิมไว้ หน้าเว็บบอกวันที่ของรายงาน
+                log(f"outlook {day} {type(e).__name__} {e}")
     for x, v in newest.items():
         old = state["latest"].get(x)
         if not old or (v["d"], v["h"]) >= (old["d"], old["h"]):
