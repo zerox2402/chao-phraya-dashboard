@@ -140,7 +140,7 @@ def fetch_dam(day):
            for k, i in (("bb", "200101"), ("sk", "200102"), ("kn", "100107"), ("ps", "100301")) if i in dams}
     # น้ำใช้การและน้ำระบายรวม 4 เขื่อนหลัก (ภูมิพล สิริกิติ์ แควน้อย ป่าสัก) สำหรับส่วนหน้าแล้ง
     four = [dams.get(i) for i in ("200101", "200102", "100107", "100301")]
-    rec = {"bo": x["outflow"], "bp": x["percent_storage"], "bv": x["volume"]}
+    rec = {"bo": x["outflow"], "so": dams.get("200102", {}).get("outflow"), "bp": x["percent_storage"], "bv": x["volume"]}
     if all(f and f["volume"] is not None for f in four):
         rec["u4"] = round(sum(f["volume"] - f["dead_storage"] for f in four), 1)
         rec["o4"] = round(sum(f["outflow"] or 0 for f in four), 2)
@@ -472,6 +472,16 @@ def main():
                 break
             except Exception as e:   # คงค่าเดิมไว้ หน้าเว็บบอกวันที่ของรายงาน
                 log(f"outlook {day} {type(e).__name__} {e}")
+    # เติมน้ำที่สิริกิติ์ปล่อยย้อนหลังให้ครบฤดูแล้ง ทำจริงเฉพาะครั้งแรกหรือวันที่ขาด
+    if today.month in (11, 12, 1, 2, 3, 4):
+        y = today.year if today.month > 10 else today.year - 1
+        miss = [k for k in hist if k >= f"{y}-11-01" and hist[k].get("bo") is not None and hist[k].get("so") is None]
+        for k in miss[:200]:
+            try:
+                hist[k]["so"] = fetch_dam(D.date.fromisoformat(k))[0]["so"]
+            except Exception as e:
+                log(f"sirikit {k} {type(e).__name__} {e}")
+                break
     for x, v in newest.items():
         old = state["latest"].get(x)
         if not old or (v["d"], v["h"]) >= (old["d"], old["h"]):
@@ -540,14 +550,17 @@ def render(hist, state):
     n = (D.date.fromisoformat(max(hist)) - start).days + 1
     rows = [hist.get((start + D.timedelta(days=i)).isoformat(), {}) for i in range(n)]
     cols = {k: [r.get(k) for r in rows] for k in
-            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "dn", "E", "W", "bo", "bp", "bv", "u4", "o4")}
+            ("p17", "n67", "c2", "c13", "up", "hrs", "c2_6", "c13_6", "up_6", "dn", "E", "W", "bo", "so", "bp", "bv", "u4", "o4")}
     cols["v"] = [r.get("v") for r in rows[-40:]]
     cols["s"] = [r.get("s") for r in rows[-60:]]
     # ตารางน้ำทำนายของกรมอุทกศาสตร์ โหลดเก็บไว้ปีละครั้งใน tide.json
     tide = load(os.path.join(HERE, "tide.json"), {})
     t0 = D.date.fromisoformat(max(hist))
     tide = {k: tide[k] for k in ((t0 + D.timedelta(days=i)).isoformat() for i in range(15)) if k in tide}
-    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide},
+    # แผนจัดสรรน้ำรายสัปดาห์ของภูมิพล + สิริกิติ์ ใส่ปีละครั้งใน plan.json
+    season = str(t0.year if t0.month > 10 else t0.year - 1)
+    pw = load(os.path.join(HERE, "plan.json"), {}).get(season)
+    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide, "pw": pw},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(TEMPLATE, encoding="utf-8") as f:
         save(PAGE, f.read().replace("/*DATA*/null", data))
