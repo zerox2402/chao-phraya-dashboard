@@ -32,7 +32,7 @@ h2{font-size:19px;font-weight:600;margin:0 0 2px;line-height:1.4}
 .sub,.note{color:var(--mut);font-size:14px;margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
 .alert{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 14px;margin-bottom:12px}
-.alert.crit{border-left:6px solid var(--bad)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:20px}.wide{margin-bottom:20px}
+#fc .ans{margin-top:12px}#fcs b{color:var(--ink);margin-left:4px}.alert.crit{border-left:6px solid var(--bad)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:20px}.wide{margin-bottom:20px}
 .trend{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:36px 0 14px}.trend h2{font-size:24px;margin:0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px;min-height:42px}
@@ -54,7 +54,7 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-spa
 .track{background:var(--line);height:8px;border-radius:4px;min-width:64px}.track div{background:var(--acc);height:8px;border-radius:4px}
 @media(max-width:1000px){.map{grid-template-columns:minmax(0,1fr)}.map aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px}.map aside>div:first-child{border-top:1px solid var(--line);padding-top:16px}}
 @media(max-width:860px){.cg{grid-template-columns:minmax(0,1fr);gap:0}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){#curt th:nth-child(5),#curt td:nth-child(5),.bn{display:none}#curt td:last-child{white-space:normal}}@media(max-width:520px){#wkt{font-size:14px}#wkt th{font-size:12.5px}#wkt th,#wkt td{padding-left:4px;padding-right:4px}#wkt th:first-child,#wkt td:first-child{padding-left:0}#wkt th:last-child,#wkt td:last-child{padding-right:0}.salt table{font-size:14px}.salt th{font-size:12.5px}.salt td,.salt th{padding-left:3px;padding-right:3px}.salt td:first-child,.salt th:first-child{padding-left:0}.salt td:last-child,.salt th:last-child{padding-right:0}#dryt{font-size:14px}#dryt th{font-size:12.5px}#dryt th,#dryt td{padding-left:4px;padding-right:4px}#dryt th:first-child,#dryt td:first-child{padding-left:0}#dryt th:last-child,#dryt td:last-child{padding-right:0}#canal th:nth-child(n+6),#canal td:nth-child(n+6){display:none}#canal td:first-child{white-space:normal;line-height:1.3}#canal th,#canal td{padding-left:4px;padding-right:4px}#canal th{font-size:13px}#canal td:first-child,#canal th:first-child{padding-left:0}#canal .rc{padding-right:0}#canal input[type=number]{width:62px}.calc .ans{padding:16px}.calc .ans .r{gap:10px 22px}.calc .ans .r b{font-size:34px}.in,main{padding-left:16px;padding-right:16px}.card{padding:16px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form label:first-child{grid-column:1/-1}.trend .bar{width:100%}.trend button{flex:1;padding:7px 4px}}
+@media(max-width:640px){#curt th:nth-child(5),#curt td:nth-child(5),.bn{display:none}#curt td:last-child{white-space:normal}}@media(max-width:520px){#fcv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#fcv span{font-size:12.5px}#fcv b{font-size:28px}#fc .ans{padding:14px 12px}#wkt{font-size:14px}#wkt th{font-size:12.5px}#wkt th,#wkt td{padding-left:4px;padding-right:4px}#wkt th:first-child,#wkt td:first-child{padding-left:0}#wkt th:last-child,#wkt td:last-child{padding-right:0}.salt table{font-size:14px}.salt th{font-size:12.5px}.salt td,.salt th{padding-left:3px;padding-right:3px}.salt td:first-child,.salt th:first-child{padding-left:0}.salt td:last-child,.salt th:last-child{padding-right:0}#dryt{font-size:14px}#dryt th{font-size:12.5px}#dryt th,#dryt td{padding-left:4px;padding-right:4px}#dryt th:first-child,#dryt td:first-child{padding-left:0}#dryt th:last-child,#dryt td:last-child{padding-right:0}#canal th:nth-child(n+6),#canal td:nth-child(n+6){display:none}#canal td:first-child{white-space:normal;line-height:1.3}#canal th,#canal td{padding-left:4px;padding-right:4px}#canal th{font-size:13px}#canal td:first-child,#canal th:first-child{padding-left:0}#canal .rc{padding-right:0}#canal input[type=number]{width:62px}.calc .ans{padding:16px}.calc .ans .r{gap:10px 22px}.calc .ans .r b{font-size:34px}.in,main{padding-left:16px;padding-right:16px}.card{padding:16px}.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form label:first-child{grid-column:1/-1}.trend .bar{width:100%}.trend button{flex:1;padding:7px 4px}}
 </style>
 </head>
 <body>
@@ -78,6 +78,7 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-spa
 <div id="live"></div>
 <div><h3>ปล่อยท้ายเขื่อนเท่าไหร่จึงกระทบ</h3><ul class="lad" id="lad"></ul></div>
 <div><h3>น้ำใช้เวลาเดินทาง</h3><dl class="time"><dt>เขื่อนภูมิพล → นครสวรรค์</dt><dd>3 วัน 5 ชม.</dd><dt>นครสวรรค์ → เขื่อนเจ้าพระยา</dt><dd>1 วัน 3 ชม.</dd><dt>เขื่อนเจ้าพระยา → ปทุมธานี</dt><dd>1 วัน 22 ชม.</dd></dl><p class="note" style="margin-top:8px">ค่าช่วงฤดูฝน เกณฑ์ผลกระทบและเวลาเดินทางจากผังบริหารจัดการน้ำของกรมชลประทาน 26 ธ.ค. 2569</p></div></aside></section>
+<section class="card wide salt" id="fc"><h2>น้ำเข้า C.2 อีก 3 วัน</h2><p class="sub" id="fcs"></p><div class="ans"><div class="r" id="fcv"></div></div><div id="fcc"></div><p class="note" id="fcn" style="margin-top:10px"></p></section>
 <section class="card wide salt" id="curve"><h2>น้ำในเขื่อนอยู่ในเกณฑ์ไหม</h2><p class="sub" id="curs"></p><div class="scroll"><table id="curt"></table></div><p class="note" style="margin-top:10px"><span class="bn">แถบสีคือช่วงระหว่างเกณฑ์ล่างกับเกณฑ์บน ขีดตั้งคือน้ำที่มีตอนนี้ </span>เกณฑ์จากเว็บ Big Data กรมชลประทาน เป็นข้อมูลประกอบ ยังไม่ได้นำไปคิดใน "ควรปล่อยเท่าไหร่"</p></section>
 <section class="card wide dry" id="dry"><h2>น้ำจะพอถึงสิ้นแล้งไหม</h2><p class="sub">น้ำใช้การรวม 4 เขื่อนหลัก (ภูมิพล สิริกิติ์ แควน้อย ป่าสัก) ช่วง 1 พ.ย. ถึง 30 เม.ย. หน่วยล้าน ลบ.ม.</p>
 <div class="two"><div><h3>ใช้ไปเทียบแผน</h3><div id="dryplan"></div></div><div><h3>คาดน้ำเหลือสิ้น เม.ย.</h3><label>ถ้าปล่อยเฉลี่ยวันละ<input id="dryr" type="number" min="0" step="1">ล้าน ลบ.ม.</label><div id="dryf" aria-live="polite"></div></div></div>
@@ -205,18 +206,19 @@ let sumText='';
  $('rst').onclick=()=>{['tgt','days','min','lock'].forEach(store.del);init();calc();$('cpm').textContent=''};
  $('cpy').onclick=async()=>{if(!sumText)return;try{await navigator.clipboard.writeText(sumText);$('cpm').textContent='คัดลอกแล้ว วางใน LINE ได้เลย'}catch(e){$('cpm').textContent='เบราว์เซอร์นี้คัดลอกไม่ได้'}};calc()})();
 /* กราฟเส้น */
-function chart(id,ser,labels,ticks,o){const el=$(id),W=Math.max(280,el.clientWidth),H=o.h||320,l=52,rt=12,tp=10,bt=26,N=labels.length,all=ser.flatMap(s=>s.v).filter(ok);
+function chart(id,ser,labels,ticks,o){const el=$(id),W=Math.max(280,el.clientWidth),H=o.h||320,l=52,rt=12,tp=10,bt=26,N=labels.length,all=[...ser.flatMap(s=>s.v),...(o.area||[]).flat()].filter(ok);
  if(!all.length){el.innerHTML='<p class="note">ไม่มีข้อมูลในช่วงนี้</p>';return}
  let lo=o.zero?0:Math.min(...all),hi=Math.max(...all);const raw=(hi-lo||1)/5,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);lo=Math.floor(lo/st+1e-9)*st;hi=Math.ceil(hi/st-1e-9)*st;if(hi<=lo)hi=lo+st;
  const x=i=>l+(W-l-rt)*(N>1?i/(N-1):.5),y=v=>tp+(H-tp-bt)*(1-(v-lo)/(hi-lo)),dc=st<1?(st<.1?2:st*10%1?2:1):0;let g='';
  if(o.band){const a=Math.max(lo,o.band[0]),b=Math.min(hi,o.band[1]);if(b>a)g+='<rect x="'+l+'" y="'+y(b)+'" width="'+(W-l-rt)+'" height="'+(y(a)-y(b))+'" fill="var(--band)"/>'}
  for(let v=lo;v<=hi+st/2;v+=st)g+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+f(v,dc)+'</text>';
- ticks.forEach(([i,s])=>g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="'+(i>N*.96?'end':i<N*.02?'start':'middle')+'">'+s+'</text>');
+ ticks.forEach(([i,s])=>g+='<text x="'+x(i)+'" y="'+(H-6)+'" text-anchor="'+(i>N*.96||i===N-1?'end':i<N*.02?'start':'middle')+'">'+s+'</text>');
+ if(o.area){const[A,B]=o.area,J=A.map((v,i)=>i).filter(i=>ok(A[i])&&ok(B[i])),pt=(i,v)=>x(i).toFixed(1)+' '+y(v).toFixed(1);g+='<path d="M'+[...J.map(i=>pt(i,B[i])),...J.reverse().map(i=>pt(i,A[i]))].join('L')+'Z" fill="var(--s2)" opacity=".16"/>'}
  ser.forEach(s=>{let d='',pen=0;s.v.forEach((v,i)=>{if(!ok(v)){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1});g+='<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'" stroke-linejoin="round"'+(s.dash?' stroke-dasharray="7 6"':' stroke-linecap="round"')+'/>'});
  el.innerHTML=(ser.length>1?'<div class="leg">'+ser.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').join('')+'</div>':'')+'<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.a+'">'+g+'<line class="cx" y1="'+tp+'" y2="'+(H-bt)+'" stroke="var(--mut)" visibility="hidden"/></svg><div class="tip"></div></div>';
  const pl=el.querySelector('.plot'),sv=el.querySelector('svg'),cx=el.querySelector('.cx'),tip=el.querySelector('.tip');
  pl.onpointermove=e=>{const bx=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.round(((e.clientX-bx.left)*W/bx.width-l)/(W-l-rt)*(N-1))));cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('visibility','visible');
-  tip.innerHTML='<b>'+labels[i]+'</b><br>'+ser.map(s=>'<i style="background:'+s.c+'"></i>'+s.n+' '+f(s.v[i],o.d||0)).join('<br>');tip.style.display='block';const px=x(i)*bx.width/W;tip.style.left=Math.max(0,px+14+tip.offsetWidth>bx.width?px-tip.offsetWidth-14:px+14)+'px';tip.style.top='8px'};
+  tip.innerHTML='<b>'+labels[i]+'</b><br>'+ser.filter(s=>!o.area||ok(s.v[i])).map(s=>'<i style="background:'+s.c+'"></i>'+s.n+' '+f(s.v[i],o.d||0)).join('<br>')+(o.area&&ok(o.area[0][i])&&o.area[0][i]!==o.area[1][i]?'<br>ช่วง '+f(o.area[0][i])+'–'+f(o.area[1][i]):'');tip.style.display='block';const px=x(i)*bx.width/W;tip.style.left=Math.max(0,px+14+tip.offsetWidth>bx.width?px-tip.offsetWidth-14:px+14)+'px';tip.style.top='8px'};
  pl.onpointerleave=()=>{cx.setAttribute('visibility','hidden');tip.style.display='none'}}
 /* หน้าแล้ง: น้ำที่ใช้ไปเทียบแผน และคาดน้ำเหลือสิ้น เม.ย. */
 let dryDraw=()=>{};
@@ -256,6 +258,17 @@ let wkDraw=()=>{};
   let p=0,q=0;const cpl=day.map(x=>p+=x),cac=day.map((_,i)=>i<=m?q+=A[i]:null),c={n:'แผน',c:'var(--s2)',w:2,dash:1},r={n:'ปล่อยจริง',c:'var(--s1)',w:3};
   chart('wkc1',[{...c,v:day},{...r,v:day.map((_,i)=>i<=m?A[i]:null)}],lab,tk,{zero:1,d:1,h:250,a:'กราฟน้ำที่ปล่อยต่อวันเทียบแผน ภูมิพลรวมสิริกิติ์'});
   chart('wkc2',[{...c,v:cpl},{...r,v:cac}],lab,tk,{zero:1,h:250,a:'กราฟน้ำที่ปล่อยสะสมเทียบแผน ภูมิพลรวมสิริกิติ์'})};wkDraw()})();
+/* คาดการณ์น้ำเข้า C.2 ล่วงหน้า 1-3 วัน จากค่า 06.00 น. ของ C.2 P.17 N.67: ข้อมูลประกอบเท่านั้น ไม่เข้าเครื่องคำนวณ */
+let fcDraw=()=>{};
+(function(){const M=DATA.fc,box=$('fc'),v6=(k,i)=>ok(C[k+'_6'][i])?C[k+'_6'][i]:C[k][i];
+ const pred=(i,h)=>{const x=[C.c2_6[i],C.c2_6[i-1],v6('p17',i),v6('p17',i-1),v6('p17',i-2),v6('n67',i),v6('n67',i-1),v6('n67',i-2)];if(!x.every(a=>ok(a)&&a>0))return null;const m=(x[0]<800?M.dry:M.wet)[h-1],y=[...x,1].reduce((s,a,j)=>s+a*m.w[j],0);return y>.5*x[0]&&y<2*x[0]?{y,lo:Math.max(0,y+m.lo*x[0]),hi:y+m.hi*x[0]}:null};
+ const P=M&&b>2&&tod-b<=1?[1,2,3].map(h=>pred(b,h)):[null];if(!P.every(ok)){box.remove();return}
+ const r5=x=>f(Math.round(x/5)*5),now=C.c2_6[b],df=P[2].y-now,E=[1,2,3].map(h=>{const e=[];for(let i=Math.max(3,b-30-h+1);i+h<=b;i++){const p=pred(i,h);if(p&&ok(C.c2_6[i+h]))e.push(Math.abs(p.y-C.c2_6[i+h]))}return e.length>9?e.reduce((a,x)=>a+x,0)/e.length:null});
+ $('fcs').innerHTML='ตอนนี้ '+f(now)+' ลบ.ม./วินาที (06.00 น. '+ds(b,0)+') อีก 3 วัน<b>'+(Math.abs(df)<10?'ใกล้เคียงเดิม':(df>0?'อาจเพิ่มขึ้นราว ':'อาจลดลงราว ')+r5(Math.abs(df)))+'</b>'+(Math.abs(df)>=10&&now>=P[2].lo&&now<=P[2].hi?' แต่ยังอยู่ในช่วงคลาดเคลื่อน':'');
+ $('fcv').innerHTML=P.map((p,j)=>'<span>'+ds(b+j+1,0)+' 06.00 น.<b>'+r5(p.y)+'</b>ช่วง '+r5(p.lo)+'–'+r5(p.hi)+'</span>').join('');
+ $('fcn').textContent='ช่วงที่แสดงครอบคลุมค่าจริงราว 8 ใน 10 ครั้งเมื่อทดสอบย้อนหลังปี 2565–2569'+(E.every(ok)?' ใน 30 วันล่าสุด คาดล่วงหน้า 1, 2, 3 วัน พลาดเฉลี่ย '+E.map(x=>f(x)).join(', ')+' ลบ.ม./วินาที':'')+' คิดจากน้ำที่ C.2 P.17 และ N.67 ไม่รวมฝนที่จะตกและการปรับน้ำของเขื่อนหลังจากนี้ น้ำที่ผ่าน C.2 ใช้เวลาราว 1 วันถึงเขื่อนเจ้าพระยา เป็นข้อมูลประกอบ ไม่ได้นำไปคิดใน "ควรปล่อยเท่าไหร่"';
+ fcDraw=()=>{const a=b-14,N=18,I=[...Array(N)].map((_,i)=>a+i),mob=innerWidth<861,g=k=>I.map(i=>i<b?null:i===b?now:P[i-b-1][k]);
+  chart('fcc',[{n:'วัดได้จริง',c:'var(--s1)',w:3,v:I.map(i=>i<=b?C.c2_6[i]:null)},{n:'คาดการณ์',c:'var(--s2)',w:2.5,dash:1,v:g('y')}],I.map(i=>ds(i)+' 06.00 น.'),(mob?[0,7,14]:[0,3,7,10,14,17]).map(j=>[j,j===14?'วันนี้':ds(a+j,0)]).map(z=>z[0]===14&&b!==tod?[14,ds(b,0)]:z),{h:260,area:[g('lo'),g('hi')],a:'กราฟน้ำผ่าน C.2 สองสัปดาห์ล่าสุดและคาดการณ์ 3 วัน'})};fcDraw()})();
 /* ความเค็มและน้ำทะเลหนุน: ข้อมูลประกอบเท่านั้น */
 let saltDraw=()=>{};
 (function(){const A=C.s||[],TD=DATA.tide||{},at=i=>n-A.length+i;let L=A.length-1;while(L>=0&&!A[L])L--;
@@ -290,7 +303,7 @@ function year(){const m=MT[$('met').selectedIndex],Y=dt(tod).getUTCFullYear(),cs
  chart('c4',ser.reverse(),lab,tk,{zero:m[2],d:m[3],a:'กราฟเทียบรายปี '+m[1],...(mob?{w:440,h:280}:{})})}
 RG.forEach(([r,t])=>{const e=document.createElement('button');e.textContent=t;e.dataset.r=r;e.onclick=()=>{R=r;draw()};$('range').append(e)});
 $('met').innerHTML=MT.map(m=>'<option>'+m[1]+'</option>').join('');$('met').onchange=year;draw();
-let lw=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{river();saltDraw();dryDraw();wkDraw();draw()},120)}});
+let lw=innerWidth,rz;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{river();fcDraw();saltDraw();dryDraw();wkDraw();draw()},120)}});
 (function(){let h='<thead><tr><th>วันที่</th><th>ระดับเหนือเขื่อน</th><th>C.2</th><th>C.13</th><th>เข้าคลอง</th><th>P.17</th><th>N.67</th><th>ภูมิพลระบาย (ล้าน/วัน)</th><th>น้ำในภูมิพล</th></tr></thead><tbody>';
  for(let i=last;i>last-14&&i>=0;i--)h+='<tr><td>'+ds(i)+'</td><td>'+f(C.up[i],2)+'</td><td>'+f(C.c2[i])+'</td><td>'+f(C.c13[i])+'</td><td>'+f(C.can[i])+'</td><td>'+f(C.p17[i])+'</td><td>'+f(C.n67[i])+'</td><td>'+f(C.bo[i],1)+'</td><td>'+f(C.bp[i],1)+'%</td></tr>';$('tab').innerHTML=h+'</tbody>'})();
 </script></body></html>
