@@ -213,11 +213,21 @@ def report_map(raw):
     t = re.sub(r"\s+", " ", re.sub("[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\ue000-\uf8ff\u0300-\u036f]", "", raw))
     st = {}
     for c in ("P.7A", "P.17", "N.5A", "N.67"):
-        m = re.search(c.replace(".", r" ?\. ?") + r" [^\d]{0,120}?\d+\.\d+ ([\d,]+) -?\d+\.\d+ ([\d,.]+|-) ([\d,.]+|-) ", t)
+        m = re.search(c.replace(".", r" ?\. ?") + r" [^\d]{0,120}?\d+\.\d+ ([\d,]+) (?:-?\d+\.\d+|-) ([\d,.]+|-) ([\d,.]+|-) ", t)
         if m:
             st[c] = [num(m[2]), num(m[3]), num(m[1])]
     m = re.search(r"พระรามหก ([\d,.]+) ?ลบ", t)
     return {"st": st, "r6": num(m[1]) if m else None}
+
+
+def last_known(old, st, day):
+    """ค่าล่าสุดที่รายงานเคยมีของแต่ละสถานี [ค่า, วันที่, ความจุ] ใช้บนแผนที่เมื่อรายงานวันนั้นลงขีดไว้ ไม่เข้าสูตร"""
+    out = dict(old or {})
+    for c, (now, before, cap) in st.items():
+        for v, k in ((before, (day - D.timedelta(days=1)).isoformat()), (now, day.isoformat())):
+            if v is not None and k >= out.get(c, [0, ""])[1]:
+                out[c] = [v, k, cap]
+    return out
 
 
 def fetch_weather():
@@ -434,7 +444,7 @@ def main():
                 raw = report_text(day)
                 m = report_map(raw)
                 if m["st"] and k >= state.get("map", {}).get("d", ""):
-                    state["map"] = {"d": k, **m}
+                    state["map"] = {"d": k, **m, "last": last_known(state.get("map", {}).get("last"), m["st"], day)}
                 dn = report_tail(raw)
                 if dn is not None:
                     rec["dn"] = dn
