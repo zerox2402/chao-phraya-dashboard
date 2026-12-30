@@ -304,11 +304,13 @@ let fcDraw=()=>{},C2P=null;
 /* สรุประดับเหนือเขื่อน: ค่าจริง 06.00 น. และคาด 3 วันด้วยสมดุลน้ำสูตรเดียวกับเครื่องคำนวณ (K) ใช้น้ำ C.2 ที่คาดไว้ เป็นข้อมูลประกอบเท่านั้น */
 let lvDraw=()=>{};
 (function(){const G=[15.5,15.8,16],c2=Math.round,R2=x=>Math.round(x*100),cls=x=>R2(x)<1550?'d':R2(x)<1580?'y':'g',ER=[11,20,30];let a=n-1;while(a>b&&![C.c2_6[a],C.c13_6[a],C.up_6[a]].every(ok))a--;
- const l0=C.up_6[a],q0=C.c2_6[a],r0=C.c13_6[a],gap=a-b,F=[];
+ /* ยังไม่มีรอบ 06.00 น. ของวันนี้: ใช้ค่าล่าสุดของวันนี้ ชุดเดียวกับแผนที่ */
+ const T3=[NW.UP,NW['C.2'],NW['C.13']],lt=tod>a&&T3.every(x=>x&&after(x.t)&&idx(x.t.slice(0,10))===tod);if(lt)a=tod;
+ const l0=lt?NW.UP.q:C.up_6[a],q0=lt?NW['C.2'].q:C.c2_6[a],r0=lt?NW['C.13'].q:C.c13_6[a],gap=a-b,F=[];
  if(q0<800&&gap<=1&&tod-a<=1){let l=l0;for(let h=1;h<=3;h++){const w=h===1?q0:C2P&&C2P[h-2+gap]?C2P[h-2+gap].y:null;if(!ok(w))break;l+=(w-r0-can)*K/1e4;F.push(l)}}
  const df=R2(l0)-1550,st=R2(l0)<1550?'ต่ำกว่าเกณฑ์ 15.50 ม. อยู่ '+f(-df)+' ซม.':R2(l0)<1580?'พอใช้ สูงกว่า 15.50 ม. อยู่ '+f(df)+' ซม.':R2(l0)<=1600?'อยู่ในช่วงดี 15.80–16.00 ม.':'สูงกว่าช่วงดี '+f(R2(l0)-1600)+' ซม.',dd=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
- $('lvs').textContent='รอบ 06.00 น. วันที่ '+ds(a)+(F.length?' และคาดการณ์ '+F.length+' วัน':'');
- $('lvn').innerHTML='ระดับเหนือเขื่อน<b>'+f(l0,2)+'</b>ม.(รทก.)<br><span class="bd '+cls(l0)+'">'+st+'</span>'+(NW.UP&&after(NW.UP.t)&&NW.UP.t>new Date(t0+a*DAY).toISOString().slice(0,10)+'T06:00'?'<br><span class="note">ล่าสุด '+when(NW.UP.t)+' '+f(NW.UP.q,2)+' ม.</span>':'');
+ $('lvs').textContent=(lt?'ค่าล่าสุด '+hm(NW.UP.t)+' ':'รอบ 06.00 น. ')+'วันที่ '+ds(a)+(lt?' (ค่า 06.00 น. ของวันนี้ยังไม่มา)':'')+(F.length?' และคาดการณ์ '+F.length+' วัน':'');
+ $('lvn').innerHTML='ระดับเหนือเขื่อน<b>'+f(l0,2)+'</b>ม.(รทก.)<br><span class="bd '+cls(l0)+'">'+st+'</span>'+(!lt&&NW.UP&&after(NW.UP.t)&&NW.UP.t>new Date(t0+a*DAY).toISOString().slice(0,10)+'T06:00'?'<br><span class="note">ล่าสุด '+when(NW.UP.t)+' '+f(NW.UP.q,2)+' ม.</span>':'');
  $('lvf').innerHTML=F.length?F.map((x,j)=>{const p=R2(x)-R2(j?F[j-1]:l0);return'<div class="'+cls(x)+'">'+dd[dt(a+j+1).getUTCDay()]+' '+ds(a+j+1,0)+'<b>'+f(x,2)+'</b>'+(p?(p>0?'+':'−')+Math.abs(p)+' ซม.':'เท่าเดิม')+'<br>±'+ER[j]+' ซม.</div>'}).join(''):'';
  const wd=DATA.wd,w0=wd?idx(wd.from):0,wi=tod-w0;
  if(wd&&wi>=0&&wi<wd.bb.length){const S2=wd.bb.map((x,i)=>x+wd.sk[i]),up=S2.map((x,i)=>x>(i?S2[i-1]:wd.was)?i:-1).filter(i=>i>=0),t=S2[wi];let e=wi;while(e+1<S2.length&&wd.bb[e+1]===wd.bb[wi]&&wd.sk[e+1]===wd.sk[wi])e++;
@@ -316,7 +318,7 @@ let lvDraw=()=>{};
  const c21=C2P&&C2P[gap]?C2P[gap].y:null;
  $('lvk').innerHTML='<div>C.2 '+(ok(c21)&&F.length?ds(a,0)+' → พรุ่งนี้'.replace('พรุ่งนี้',ds(a+1,0)):ds(a,0))+'<b>'+f(q0)+(ok(c21)&&F.length?' → ~'+f(Math.round(c21/5)*5):'')+'</b></div><div>P.17 + N.67'+(gap?' ('+ds(b,0)+')':'')+'<b>'+f(C.p17_6[b]??C.p17[b])+' + '+f(C.n67_6[b]??C.n67[b])+'</b></div><div>ระบายท้ายเขื่อน<b>'+f(r0)+'</b></div><div>รับน้ำเข้าคลอง 2 ฝั่ง'+(gap?' ('+ds(b,0)+')':'')+'<b>'+f(can)+'</b></div>';
  $('lvt').textContent='หน่วยน้ำ ลบ.ม./วินาที เกณฑ์สี: ช่วงดี 15.80–16.00 พอใช้ 15.50–15.80 ต่ำกว่า 15.50 ม.'+(F.length?' คาดการณ์คิดจากน้ำเข้า C.2 ลบน้ำเข้าคลองและท้ายเขื่อนที่คงเท่าตอนนี้'+(gap?' (น้ำเข้าคลองใช้ค่า '+ds(b,0)+')':'')+' ค่า ± ครอบคลุมค่าจริงราว 8 ใน 10 ครั้งเมื่อทดสอบย้อนหลังปี 2565–2569 แถบส้มในกราฟคือช่วงเดียวกัน':' ไม่คาดระดับเมื่อ C.2 ตั้งแต่ 800 ขึ้นไปหรือข้อมูลไม่ครบ')+' เป็นข้อมูลประกอบ ไม่ได้นำไปคิดใน "ควรปล่อยเท่าไหร่"';
- lvDraw=()=>{const el=$('lvc'),W=Math.max(280,el.clientWidth),mob=W<520,m=mob?4:7,H=mob?290:350,l=46,rt=10,tp=12,bt=28,N=m+F.length,V=[...Array(m)].map((_,i)=>C.up_6[a-m+1+i]??null),all=[...V.filter(ok),...F,...F.map((x,j)=>x-ER[j]/100),...F.map((x,j)=>x+ER[j]/100),LOW,15.8];
+ lvDraw=()=>{const el=$('lvc'),W=Math.max(280,el.clientWidth),mob=W<520,m=mob?4:7,H=mob?290:350,l=46,rt=10,tp=12,bt=28,N=m+F.length,V=[...Array(m)].map((_,i)=>i===m-1?l0:C.up_6[a-m+1+i]??null),all=[...V.filter(ok),...F,...F.map((x,j)=>x-ER[j]/100),...F.map((x,j)=>x+ER[j]/100),LOW,15.8];
   const lo=Math.floor((Math.min(...all)-.03)*10)/10,hi=Math.ceil((Math.max(...all)+.05)*10)/10,x=i=>l+(W-l-rt)*(i+.5)/N,y=v=>tp+(H-tp-bt)*(1-(v-lo)/(hi-lo));let g='';
   [[lo,15.5,'bad',.1],[15.5,15.8,'mid',.15],[15.8,16,'ok',.15]].forEach(([p,q,c,o])=>{const u=Math.max(lo,p),v=Math.min(hi,q);if(v>u)g+='<rect x="'+l+'" y="'+y(v)+'" width="'+(W-l-rt)+'" height="'+(y(u)-y(v))+'" fill="var(--'+c+')" opacity="'+o+'"/>'});
   const sp=hi-lo>1.05?.2:.1;for(let k=Math.ceil(lo/sp-1e-9);k*sp<=hi+1e-9;k++)g+='<line x1="'+l+'" x2="'+(W-rt)+'" y1="'+y(k*sp)+'" y2="'+y(k*sp)+'" stroke="var(--line)"/><text x="'+(l-7)+'" y="'+(y(k*sp)+4)+'" text-anchor="end">'+f(k*sp,2)+'</text>';
@@ -324,7 +326,7 @@ let lvDraw=()=>{};
   if(F.length){const u=[[m-1,l0,l0],...F.map((z,j)=>[m+j,z+ER[j]/100,z-ER[j]/100])];g+='<path d="M'+[...u.map(z=>x(z[0])+' '+y(z[1])),...u.slice().reverse().map(z=>x(z[0])+' '+y(z[2]))].join('L')+'Z" fill="var(--s2)" opacity=".16"/><path d="M'+[l0,...F].map((z,j)=>x(m-1+j)+' '+y(z)).join('L')+'" fill="none" stroke="var(--s2)" stroke-width="3" stroke-dasharray="7 6"/>'}
   let d='',pen=0;V.forEach((v,i)=>{if(!ok(v)){pen=0;return}d+=(pen?'L':'M')+x(i)+' '+y(v);pen=1});g+='<path d="'+d+'" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round"/>';
   [...V,...F].forEach((v,i)=>{g+='<text x="'+x(i)+'" y="'+(H-7)+'" text-anchor="middle">'+(mob?dt(a-m+1+i).getUTCDate():ds(a-m+1+i,0))+'</text>';if(!ok(v))return;const w=(i<m?V:[...V,...F])[i-1],dn=ok(w)&&w>v+.03&&i<N-1&&[...V,...F][i+1]>v+.015;g+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="var(--'+(i<m?'s1':'s2')+')" stroke="var(--card)" stroke-width="2"/><text class="vl" x="'+x(i)+'" y="'+(y(v)+(dn?20:-11))+'" text-anchor="middle">'+f(v,2)+'</text>'});
-  el.innerHTML='<div class="leg"><span><i style="background:var(--s1)"></i>ค่าจริง 06.00 น.</span>'+(F.length?'<span><i style="background:var(--s2)"></i>คาดการณ์</span>':'')+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ระดับน้ำเหนือเขื่อนเจ้าพระยา ค่าจริง '+V.map(v=>f(v,2)).join(' ')+(F.length?' คาดการณ์ '+F.map(v=>f(v,2)).join(' '):'')+' เมตร">'+g+'</svg>'};lvDraw()})();
+  el.innerHTML='<div class="leg"><span><i style="background:var(--s1)"></i>ค่าจริง 06.00 น.'+(lt?' (วันนี้ '+hm(NW.UP.t)+')':'')+'</span>'+(F.length?'<span><i style="background:var(--s2)"></i>คาดการณ์</span>':'')+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="ระดับน้ำเหนือเขื่อนเจ้าพระยา ค่าจริง '+V.map(v=>f(v,2)).join(' ')+(F.length?' คาดการณ์ '+F.map(v=>f(v,2)).join(' '):'')+' เมตร">'+g+'</svg>'};lvDraw()})();
 /* ความเค็มและน้ำทะเลหนุน: ข้อมูลประกอบเท่านั้น */
 let saltDraw=()=>{};
 (function(){const A=C.s||[],TD=DATA.tide||{},at=i=>n-A.length+i;let L=A.length-1;while(L>=0&&!A[L])L--;
