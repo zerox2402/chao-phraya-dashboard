@@ -135,7 +135,7 @@ def fetch_dam(day):
     if x["volume"] is None:
         raise ValueError("ยังไม่มีข้อมูล")
     # เขื่อนที่แสดงบนแผนที่: ภูมิพล สิริกิติ์ แควน้อย ป่าสัก
-    big = {k: {"p": dams[i]["percent_storage"], "o": dams[i]["outflow"]}
+    big = {k: {"p": dams[i]["percent_storage"], "o": dams[i]["outflow"], "v": dams[i].get("volume"), "c": dams[i].get("storage")}
            for k, i in (("bb", "200101"), ("sk", "200102"), ("kn", "100107"), ("ps", "100301")) if i in dams}
     # น้ำใช้การและน้ำระบายรวม 4 เขื่อนหลัก (ภูมิพล สิริกิติ์ แควน้อย ป่าสัก) สำหรับส่วนหน้าแล้ง
     four = [dams.get(i) for i in ("200101", "200102", "100107", "100301")]
