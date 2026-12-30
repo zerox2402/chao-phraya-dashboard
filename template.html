@@ -130,9 +130,12 @@ const LOW=15.2,low=x=>Math.round(x*100)<Math.round(LOW*100);
  if(low(l)){c=' crit';m='<b>ระดับเหนือเขื่อนเจ้าพระยาต่ำกว่า '+f(LOW,2)+' ม.</b> ล่าสุด '+f(l,2)+' ม.(รทก.) ('+t+') ต่ำกว่าเกณฑ์ '+f((LOW-l)*100)+' ซม.'}
  else if(q<800&&low(nx))m='<b>ระดับเหนือเขื่อนเจ้าพระยาอาจลดต่ำกว่า '+f(LOW,2)+' ม.</b> ล่าสุด '+f(l,2)+' ม. ('+t+') ถ้าปล่อยและส่งน้ำเท่าเดิม คาดว่าวันถัดไปราว '+f(nx,2)+' ม. คลาดเคลื่อนได้ราว 12 ซม.';
  if(m)$('alerts').insertAdjacentHTML('afterbegin','<div class="alert'+c+'" role="alert">'+m+'</div>')})();
-/* แผนที่ลำน้ำ: ทุกค่าเป็น 06.00 น. ความหนาเส้นตามปริมาณน้ำ */
-function river(){const el=$('river'),W=Math.min(760,Math.max(300,el.clientWidth)),nar=W<560,M=S.map||{st:{}},DM=(S.dams||{}).x||{},H=1218,P=nar?24:W*.11,N=W*(nar?.63:.68),X=W/2,cw=nar?Math.min(152,W*.43):210,kw=nar?W*.29:180;
- const st=c=>M.st[c]||[],cms=k=>DM[k]&&ok(DM[k].o)?DM[k].o*1e6/86400:null,V=C.v[C.v.length-(n-b)]||[],col=(v,c)=>!ok(v)||!c?'var(--mut)':v>c?'var(--bad)':v>=.8*c?'var(--mid)':'var(--ok)';
+/* ค่าล่าสุดชุดเดียว ใช้ทั้งแผนที่ ช่อง "ล่าสุด" และหัวหน้าเว็บ ไม่ใช้ในเครื่องคำนวณ */
+const LV=S.live||{st:{},s:[]},after=t=>{const k=idx(t.slice(0,10));return k>b||(k===b&&t.slice(11)>'06:00')},hm=t=>t.slice(11).replace(':','.')+' น.',when=t=>hm(t)+(idx(t.slice(0,10))===tod?'':' '+ds(idx(t.slice(0,10)),0));
+const NW=(()=>{const L=S.latest,st={...LV.st},put=(c,k)=>{const x=L[k];if(!x)return;const t=x.d+'T'+String(x.h).padStart(2,'0')+':00';if(!st[c]||t>st[c].t)st[c]={t,q:x.v}};put('C.2','c2');put('C.13','c13');put('P.17','p17');put('N.67','n67');put('UP','up');if(LV.up&&(!st.UP||LV.up.t>st.UP.t))st.UP={t:LV.up.t,q:LV.up.v,g:1};return st})(),nv=(c,d,since='')=>NW[c]&&after(NW[c].t)&&NW[c].t>since?NW[c].q:d,mq=nv('C.2',q),mr=nv('C.13',r),ml=nv('UP',lv);
+/* แผนที่ลำน้ำ: แม่น้ำเป็นค่าล่าสุด น้ำเข้าคลองเป็นค่า 06.00 น. ของรายงานล่าสุด ความหนาเส้นตามปริมาณน้ำ */
+function river(){const q=mq,r=mr,lv=ml,el=$('river'),W=Math.min(760,Math.max(300,el.clientWidth)),nar=W<560,M=S.map||{st:{}},DM=(S.dams||{}).x||{},H=1218,P=nar?24:W*.11,N=W*(nar?.63:.68),X=W/2,cw=nar?Math.min(152,W*.43):210,kw=nar?W*.29:180;
+ const st=c=>{const x=M.st[c]||[],v=c==='P.17'||c==='N.67'?nv(c,null,(M.d||'')+'T06:00'):null;return v===null?x:[v,...x.slice(1)]},cms=k=>DM[k]&&ok(DM[k].o)?DM[k].o*1e6/86400:null,V=C.v[C.v.length-(n-b)]||[],col=(v,c)=>!ok(v)||!c?'var(--mut)':v>c?'var(--bad)':v>=.8*c?'var(--mid)':'var(--ok)';
  const mx=Math.max(400,q,r),w=v=>ok(v)?Math.max(4,v/mx*(nar?22:30)):4;
  const line=(d,v,c='river')=>`<path class="w" d="${d}" stroke="var(--${c})" stroke-width="${w(v).toFixed(1)}"/><path class="go" d="${d}"/>`;
  const tx=(x,y,s,c='',a='start')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
@@ -165,11 +168,10 @@ function river(){const el=$('river'),W=Math.min(760,Math.max(300,el.clientWidth)
  [['ชัยนาท',918],['สิงห์บุรี',976],['อ่างทอง',1034],['อยุธยา',1100],['กรุงเทพฯ',1160]].forEach(([s,y])=>g+=`<circle cx="${X}" cy="${y===918?-99:y}" r="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`+tx(X-(nar?20:26),y+5,s,'halo','end'));
  g+=`<rect x="0" y="1186" width="${W}" height="32" rx="10" fill="var(--river)"/>`+tx(X,1208,'อ่าวไทย','h on','middle');
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="แผนที่น้ำ: เขื่อนภูมิพล ${f((DM.bb||{}).p)}% สิริกิติ์ ${f((DM.sk||{}).p)}% C.2 ${f(q)} เข้าคลอง ${f(can)} ระดับหน้าเขื่อน ${f(lv,2)} เมตร ท้ายเขื่อน ${f(r)} ลบ.ม. ต่อวินาที">${g}</svg>`;
- $('mapsub').textContent='ค่าเวลา 06.00 น. วันที่ '+ds(b)+(M.d&&idx(M.d)!==b?' · สถานีต้นน้ำของวันที่ '+ds(idx(M.d),0):'')}
+ const c2n=NW['C.2'],nw=c2n&&after(c2n.t);$('mapsub').textContent=(nw?'C.2 ท้ายเขื่อน และระดับหน้าเขื่อนเป็นค่าล่าสุด '+when(c2n.t)+(idx(c2n.t.slice(0,10))===tod?' '+ds(tod,0):'')+' ตรงกับช่อง "ล่าสุด" · น้ำเข้าคลองเป็นค่า 06.00 น. ':'ค่าเวลา 06.00 น. วันที่ ')+ds(b)+(M.d&&idx(M.d)!==b?' · สถานีต้นน้ำของวันที่ '+ds(idx(M.d),0):'')}
 river();
 /* ค่าล่าสุดระหว่างวัน: แสดงประกอบ ไม่ใช้ในเครื่องคำนวณ */
-const LV=S.live||{st:{},s:[]},after=t=>{const k=idx(t.slice(0,10));return k>b||(k===b&&t.slice(11)>'06:00')},hm=t=>t.slice(11).replace(':','.')+' น.',when=t=>hm(t)+(idx(t.slice(0,10))===tod?'':' '+ds(idx(t.slice(0,10)),0));
-(function(){const L=S.latest,st={...LV.st},put=(c,k)=>{const x=L[k];if(!x)return;const t=x.d+'T'+String(x.h).padStart(2,'0')+':00';if(!st[c]||t>st[c].t)st[c]={t,q:x.v}};put('C.2','c2');put('C.13','c13');put('P.17','p17');put('N.67','n67');put('UP','up');if(LV.up&&(!st.UP||LV.up.t>st.UP.t))st.UP={t:LV.up.t,q:LV.up.v,g:1};
+(function(){const st=NW;
  const R=[['C.2','C.2 นครสวรรค์',0],['C.13','C.13 ท้ายเขื่อน',0],['UP','ระดับหน้าเขื่อน (ม.)',2],['P.17','P.17 ปลายน้ำปิง',0],['N.67','N.67 น้ำน่าน+ยม',0]].filter(x=>st[x[0]]&&after(st[x[0]].t));
  if(!R.length||!st['C.2']||!after(st['C.2'].t)){$('live').remove();return}
  const t=st['C.2'].t;$('live').innerHTML='<h3>ล่าสุด '+hm(t)+' '+ds(idx(t.slice(0,10)),0)+'</h3><dl class="time">'+R.map(x=>'<dt>'+x[1]+(st[x[0]].t===t?'':' ('+when(st[x[0]].t)+')')+'</dt><dd>'+f(st[x[0]].q,x[2])+'</dd>').join('')+'</dl><p class="note" style="margin-top:8px">ค่ารายชั่วโมงจากกรมชลประทาน ณ เวลาที่หน้าเว็บอัปเดต'+(st.UP&&st.UP.g?' ระดับหน้าเขื่อนใช้จุดวัดเหนือ ปตร.บรมธาตุ ห่างเขื่อน 3 กม. ซึ่งช่วงน้ำน้อยต่างกันราว 1 ซม.':'')+'</p>';
@@ -180,7 +182,7 @@ const LV=S.live||{st:{},s:[]},after=t=>{const k=idx(t.slice(0,10));return k>b||(
   return'<tr><td>'+N[k]+'</td><td><b>'+f(v)+'</b></td><td>'+f(lo)+'</td><td>'+f(hi)+'</td><td><div class="cur" role="img" aria-label="'+N[k]+' มีน้ำ '+f(v)+' เกณฑ์ '+f(lo)+' ถึง '+f(hi)+'"><div style="left:'+p(lo)+'%;width:'+p(hi-lo)+'%"></div><i style="left:'+p(v)+'%"></i></div></td><td><span class="st'+(z[1]?' w':'')+'">'+z[0]+'</span>'+sub+'</td></tr>'}).join('')+'</tbody>'})();
 (function(){
  const Z=[[0,700,'ไม่ถึง 700','ยังไม่ถึงเกณฑ์กระทบพื้นที่ท้ายเขื่อน'],[700,1300,'700–1,300','เริ่มกระทบที่ลุ่มต่ำ จ.พระนครศรีอยุธยา'],[1300,1500,'1,300–1,500','ขยายถึง จ.อ่างทอง'],[1500,2600,'1,500–2,600','ขยายถึง จ.สิงห์บุรี และ จ.ชัยนาท'],[2600,1e9,'เกิน 2,600','ระดับสูงสุดในเกณฑ์ กระทบหลายอำเภอ']];
- $('lad').innerHTML=Z.map(z=>{const on=r>=z[0]&&r<z[1];return'<li class="'+(on?'now'+(z[0]?' w':''):'')+'"><b>'+z[2]+(on?' · ตอนนี้ '+f(r):'')+'</b>'+z[3]+'</li>'}).join('')})();
+ $('lad').innerHTML=Z.map(z=>{const on=mr>=z[0]&&mr<z[1];return'<li class="'+(on?'now'+(z[0]?' w':''):'')+'"><b>'+z[2]+(on?' · ตอนนี้ '+f(mr):'')+'</b>'+z[3]+'</li>'}).join('')})();
 /* เครื่องคำนวณ สูตรเดียวกับชีต "คำนวณรายวัน" เพิ่มคลองที่ห้ามลด */
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const vv=C.v[C.v.length-(n-b)]||null,RW=vv?NM.map((a,i)=>({n:a,v:vv[i]||0,c:CAP[i]})):[{n:'ฝั่งตะวันออกรวม',v:C.E[b],c:275},{n:'ฝั่งตะวันตกรวม',v:C.W[b],c:465}];
@@ -306,7 +308,7 @@ let lvDraw=()=>{};
  if(q0<800&&gap<=1&&tod-a<=1){let l=l0;for(let h=1;h<=3;h++){const w=h===1?q0:C2P&&C2P[h-2+gap]?C2P[h-2+gap].y:null;if(!ok(w))break;l+=(w-r0-can)*K/1e4;F.push(l)}}
  const df=R2(l0)-1550,st=R2(l0)<1550?'ต่ำกว่าเกณฑ์ 15.50 ม. อยู่ '+f(-df)+' ซม.':R2(l0)<1580?'พอใช้ สูงกว่า 15.50 ม. อยู่ '+f(df)+' ซม.':R2(l0)<=1600?'อยู่ในช่วงดี 15.80–16.00 ม.':'สูงกว่าช่วงดี '+f(R2(l0)-1600)+' ซม.',dd=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
  $('lvs').textContent='รอบ 06.00 น. วันที่ '+ds(a)+(F.length?' และคาดการณ์ '+F.length+' วัน':'');
- $('lvn').innerHTML='ระดับเหนือเขื่อน<b>'+f(l0,2)+'</b>ม.(รทก.)<br><span class="bd '+cls(l0)+'">'+st+'</span>';
+ $('lvn').innerHTML='ระดับเหนือเขื่อน<b>'+f(l0,2)+'</b>ม.(รทก.)<br><span class="bd '+cls(l0)+'">'+st+'</span>'+(NW.UP&&after(NW.UP.t)&&NW.UP.t>new Date(t0+a*DAY).toISOString().slice(0,10)+'T06:00'?'<br><span class="note">ล่าสุด '+when(NW.UP.t)+' '+f(NW.UP.q,2)+' ม.</span>':'');
  $('lvf').innerHTML=F.length?F.map((x,j)=>{const p=R2(x)-R2(j?F[j-1]:l0);return'<div class="'+cls(x)+'">'+dd[dt(a+j+1).getUTCDay()]+' '+ds(a+j+1,0)+'<b>'+f(x,2)+'</b>'+(p?(p>0?'+':'−')+Math.abs(p)+' ซม.':'เท่าเดิม')+'<br>±'+ER[j]+' ซม.</div>'}).join(''):'';
  const wd=DATA.wd,w0=wd?idx(wd.from):0,wi=tod-w0;
  if(wd&&wi>=0&&wi<wd.bb.length){const S2=wd.bb.map((x,i)=>x+wd.sk[i]),up=S2.map((x,i)=>x>(i?S2[i-1]:wd.was)?i:-1).filter(i=>i>=0),t=S2[wi];let e=wi;while(e+1<S2.length&&wd.bb[e+1]===wd.bb[wi]&&wd.sk[e+1]===wd.sk[wi])e++;
