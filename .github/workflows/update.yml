@@ -50,6 +50,7 @@ jobs:
           git config user.email noreply@example.com
           if [ -z "$LIVE" ]; then git add history.json state.json; fi
           git diff --cached --quiet || git commit -q -m "data $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+          git pull -q --rebase --autostash
           git push -q
           mkdir site
           cp dashboard.html site/index.html
