@@ -399,6 +399,8 @@ def main():
     except Exception as e:
         hydro = False
         log(f"เข้าเว็บไฮโดรไม่ได้ ใช้ค่า 06.00 น. จากรายงานประจำวันแทน ({type(e).__name__} {e})")
+    # ค่าจากเว็บไฮโดรที่คอมในเครือข่ายไทยส่งมาให้ (send_hydro.py) ใช้เมื่อเข้าเว็บไฮโดรเองไม่ได้
+    sent = {} if hydro else (load(os.path.join(HERE, "hydro.json"), None) or {}).get("days", {})
     problems = {"station": [], "dam": [], "canal": []}
     tried = {"station": len(days), "dam": len(days), "canal": 0}
     since = []
@@ -406,9 +408,9 @@ def main():
         k = day.isoformat()
         rec = dict(hist.get(k, {}))
         st_err = "เข้าเว็บไฮโดรไม่ได้"
-        if hydro:
+        if hydro or k in sent:
             try:
-                r, latest = fetch_station(day)
+                r, latest = fetch_station(day) if hydro else (sent[k]["r"], sent[k]["l"])
                 st_err = None
                 if latest:
                     rec.update({a: b for a, b in r.items() if b is not None or a not in rec})
@@ -466,7 +468,7 @@ def main():
                 rec.update({f"{x}_6": r[x] for x in ("c2", "c13", "up", "p17", "n67") if r.get(x) is not None})
                 for x, v in r.items():
                     if v is not None:
-                        newest[x] = {"v": v, "h": 6, "d": k}
+                        newest[x] = {"v": v, "h": 6, "d": k, "s": "rp"}
                 state["sources"]["station"] = k
                 since.append(k)
             else:
@@ -519,6 +521,11 @@ def main():
         only6 = [k for k in since if hist[k].get("hrs") == 1]
         if only6:
             state.setdefault("report_since", only6[0])
+        # วันที่ได้ค่าจากเว็บไฮโดรมาเติมแล้ว ไม่นับเป็นวันที่ใช้ค่า 06.00 น.
+        left = [k for k in sorted(hist) if k >= state.get("report_since", "9") and hist[k].get("hrs") == 1]
+        state.pop("report_since", None)
+        if left:
+            state["report_since"] = left[0]
     # แจ้งเตือนเฉพาะแหล่งที่ดึงไม่สำเร็จทุกครั้งในรอบนี้
     state["failed"] = [s for s, p in problems.items() if p and len(p) >= tried[s]]
     # ถ้าล่มทุกแหล่ง คงเวลาอัปเดตเดิมไว้ เพื่อไม่ให้ดูเหมือนข้อมูลใหม่
