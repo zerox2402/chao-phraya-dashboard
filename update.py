@@ -262,7 +262,7 @@ def local_time(s):
 def fetch_live(now, c2_6=None, up_6=None):
     """ค่าล่าสุดระหว่างวันจากเว็บ Big Data กรมชลประทาน แสดงประกอบเท่านั้น ไม่เข้าสูตรและไม่เก็บลงประวัติ"""
     out = {"st": {}, "s": []}
-    lim = {"C.2": 6000, "C.13": 6000, "P.17": 4000, "N.67": 4000}
+    lim = {"C.2": 6000, "C.13": 6000, "P.17": 4000, "N.67": 4000, "P.7A": 6000, "N.5A": 4000}
 
     def fresh(t):
         return t and now - D.timedelta(hours=36) < local_time(t) <= now + D.timedelta(minutes=10)
