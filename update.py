@@ -588,7 +588,9 @@ def render(hist, state):
     pw = load(os.path.join(HERE, "plan.json"), {}).get(season)
     # ค่าสัมประสิทธิ์คาดการณ์ C.2 ฝึกจากค่า 06.00 น. ปี 2565-2569
     fc = load(os.path.join(HERE, "forecast.json"), None)
-    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide, "pw": pw, "fc": fc},
+    # แผนระบายรายวันของสัปดาห์ (ภูมิพล สิริกิติ์) ใส่เองใน week.json
+    wd = load(os.path.join(HERE, "week.json"), None)
+    data = json.dumps({"start": start.isoformat(), "n": n, "cols": cols, "state": state, "tide": tide, "pw": pw, "fc": fc, "wd": wd},
                       ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(TEMPLATE, encoding="utf-8") as f:
         save(PAGE, f.read().replace("/*DATA*/null", data))
